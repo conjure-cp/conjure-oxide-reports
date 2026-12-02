@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"mod":["conjure_json","tree_sitter"]};
+window.SIDEBAR_ITEMS = {"mod":["tree_sitter"]};
