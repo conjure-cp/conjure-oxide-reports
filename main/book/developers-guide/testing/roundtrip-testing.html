@@ -37,7 +37,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../../searchindex-d1dbc8de.js";
+            window.path_to_searchindex_js = "../../searchindex-7bb4708e.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-6d1c97b0.js"></script>
@@ -187,7 +187,7 @@ Roundtrip tests do not consider rewriting or solving.</p>
 <ul>
 <li>The test parses a provided Essence or Essence’ file.</li>
 <li>If this parse is valid, it saves the generated AST model JSON and generated Essence representation and compare these to the expected versions.</li>
-<li>Otherwise, is the parse fails; it saves the generated error outputs and compares this to the expected version.</li>
+<li>Otherwise, it saves the generated error outputs and compares this to the expected version.</li>
 </ul>
 <p>The second phase tests that the structure of the input does not change during parsing without applying any rules to it, ensuring validity.</p>
 <ul>
@@ -195,10 +195,12 @@ Roundtrip tests do not consider rewriting or solving.</p>
 <li>The newly generated Essence is then parsed back into Conjure-Oxide and used to generate a new AST and output Essence file</li>
 <li>This new Essence file is then compared with the previously generated one and asserted equal.</li>
 </ul>
-<h2 id="multiple-parsers"><a class="header" href="#multiple-parsers">Multiple Parsers</a></h2>
-<p>Roundtrip tests support both the ‘legacy’ and ‘native’ parser.
-The parser used for the test can be specified in a config.TOML in the test directory using the form <code>parsers = [&lt;string list of parsers&gt;]</code>
-Both parsers will be used by default for each test unless specified and will use separate generated and expected files as this may be different per parser.</p>
+<h2 id="testing-parser-errors"><a class="header" href="#testing-parser-errors">Testing Parser Errors</a></h2>
+<p>If parsing an input .essence file produces errors, then the runner will write the diagnostics to <code>generated-error.txt</code> and compare its contents with <code>expected-error.txt</code>. The test passes when the two files match exactly, or fails otherwise.</p>
+<p>These error output files are located in <code>./test-suite/tests/roundtrip/invalid/</code>, and their directory may contain a <code>notes.txt</code> file that documents known differences between error outputs, or may note missing error detection functionality.</p>
+<h2 id="parameter-files-handling"><a class="header" href="#parameter-files-handling">Parameter Files Handling</a></h2>
+<p>Roundtrip tests treat <code>.param</code> files as an optional “instantiate” step that runs after the main model parses. For each test directory, the program looks for a <code>.param</code> file and, if present, parses it with the same parser + shared <code>Context</code> as the <code>.essence</code> input. If both parses succeed, it instantiates the problem model with the parameter model with <a href="https://github.com/conjure-cp/conjure-oxide/blob/main/crates/conjure-cp-core/src/instantiate.rs"><code>instantiate_model</code></a>.
+If anything fails (problem parse, <code>.param</code> parse, or instantiation), the test records an error and follows the error output path.</p>
 <h2 id="creating-a-new-roundtrip-test"><a class="header" href="#creating-a-new-roundtrip-test">Creating a New Roundtrip Test</a></h2>
 <p>To create a new roundtrip test you must create a new directory under <code>./test-suite/tests/roundtrip/</code>.
 Any directories within here than contain a singular <code>.essence</code> or <code>.eprime</code> file will be treated as a test.
