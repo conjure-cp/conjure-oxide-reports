@@ -11,7 +11,7 @@
 **conjure-cp-rules:** 3% with examples, 10% documented -- 1/4/40
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
-Commit: [7bb5c0537131e15b2f1e595803526e15aad2cef4](https://github.com/conjure-cp/conjure-oxide/commit/7bb5c0537131e15b2f1e595803526e15aad2cef4)
+Commit: [9efb020bbd8f52809714988d86e95b1c49797809](https://github.com/conjure-cp/conjure-oxide/commit/9efb020bbd8f52809714988d86e95b1c49797809)
 
 ## RustDoc coverage for `conjure-cp`
 
