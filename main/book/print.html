@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-7bb4708e.js";
+            window.path_to_searchindex_js = "searchindex-e3275cd2.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6d1c97b0.js"></script>
@@ -591,6 +591,13 @@ tracker</a>.</p>
 such as lengths, predicates, lookups, and traversal; clone only data that must escape.</li>
 <li>Put representation-dependent rules under <code>types/&lt;type&gt;/&lt;representation&gt;/vertical</code>; reserve <code>types/&lt;type&gt;/horizontal</code> for representation-independent rules.</li>
 </ul>
+<h3 id="adding-tests"><a class="header" href="#adding-tests">Adding Tests</a></h3>
+<p>Prefer tests in <code>test-suite</code> over Rust <code>#[test]</code> functions.</p>
+<ul>
+<li>Use an exhaustive test when an Essence model and its expected solutions capture the behaviour.</li>
+<li>Use a roundtrip test to check parsing and pretty-printing, including whether the printed model parses again.</li>
+<li>Use a custom test when you need to run a particular command and check its output or error message.</li>
+</ul>
 <h3 id="test-runs"><a class="header" href="#test-runs">Test Runs</a></h3>
 <ul>
 <li>Use <code>MAX_EXPECTED_TIME=N</code> to only run test cases that are expected to take up to <code>N</code> seconds. Omit or use <code>MAX_EXPECTED_TIME=0</code> to run all tests.</li>
@@ -599,9 +606,21 @@ such as lengths, predicates, lookups, and traversal; clone only data that must e
 </ul>
 <h3 id="test-artefacts"><a class="header" href="#test-artefacts">Test Artefacts</a></h3>
 <ul>
-<li>Update trace files when the test output has changed for a good reason. Do not try to keep trace files unchanged for their own sake.</li>
-<li>Update <code>stats.toml</code> files when the recorded statistics have changed for a good reason, especially when non-time features change.</li>
-<li><code>make test-accept</code> / <code>ACCEPT=true</code> also rewrites <code>expected-time</code> (and other timing fields) from the current run. Do <strong>not</strong> blindly commit those timing updates: runtimes are noisy across machines and load, and tiny time-only diffs create pointless churn. Prefer leaving small timing wobbles uncommitted; only land timing changes when they reflect a real, intentional shift (for example a new slow test, or a deliberate budget change). Use <code>make test-accept-with-max-times</code> when recording budgets over several runs: each run keeps the max of the current budget and the observed time, so a fast fluke does not lower it. To discard small timing-only changes, run <code>./tools/discard-config-time-changes.sh</code>. A file is restored from HEAD only when every changed <code>*-time</code> value either has both old and new times &lt;= 1 second or has an absolute change &lt;= 10% of the HEAD value. Override these defaults with <code>--max-time SECONDS</code> and <code>--max-change-percent PERCENT</code>; use <code>--dry-run</code> to preview restorations. Files with larger timing changes, non-time edits, added/removed timing fields, or non-numeric timing changes are left alone.</li>
+<li>
+<p>Update trace files when the test output has changed for a good reason. Do not try to keep trace files unchanged for their own sake.</p>
+</li>
+<li>
+<p>Update <code>stats.toml</code> files when the recorded statistics have changed for a good reason, especially when non-time features change.</p>
+</li>
+<li>
+<p><code>make test-accept</code> / <code>ACCEPT=true</code> also rewrites <code>expected-time</code> (and other timing fields) from the current run. Do <strong>not</strong> blindly commit those timing updates: runtimes are noisy across machines and load, and tiny time-only diffs create pointless churn. Prefer leaving small timing wobbles uncommitted; only land timing changes when they reflect a real, intentional shift (for example a new slow test, or a deliberate budget change). Use <code>make test-accept-with-max-times</code> when recording budgets over several runs: each run keeps the max of the current budget and the observed time, so a fast fluke does not lower it. To discard small timing-only changes, run <code>./tools/discard-config-time-changes.sh</code>. A file is restored from HEAD only when every changed <code>*-time</code> value either has both old and new times &lt;= 1 second or has an absolute change &lt;= 10% of the HEAD value. Override these defaults with <code>--max-time SECONDS</code> and <code>--max-change-percent PERCENT</code>; use <code>--dry-run</code> to preview restorations. Files with larger timing changes, non-time edits, added/removed timing fields, or non-numeric timing changes are left alone.</p>
+</li>
+<li>
+<p>To compare accepted timing changes with a Git baseline, run <code>python3 ./tools/accept-times-diff-report.py</code> (see <code>--help</code> for options). The default output is <code>target/accept-times-diff.csv</code>.</p>
+</li>
+<li>
+<p>To export per-model timings and modelling choices from exhaustive <code>stats.toml</code> files, run <code>python3 ./tools/model-times-report.py</code> (Python 3.11+). It writes <code>model-runs.csv</code>, <code>model-runs.json</code>, and <code>model-runs.md</code> under <code>target/model-timings/</code>; use <code>--output-dir</code> to change the destination. With no fixture arguments it discovers all recorded model rows and skips fixtures without them. Select fixtures with, for example, <code>python3 ./tools/model-times-report.py savilerow/blackhole cnf/neg-div</code>. Record missing rows with <code>ACCEPT=true</code> first. CSV list fields contain JSON arrays; each expanded <code>x</code> model has its own row. The exporter validates timing sums against configuration totals, and <code>--top N</code> controls the number of slow models shown in Markdown.</p>
+</li>
 </ul>
 <h3 id="commits"><a class="header" href="#commits">Commits</a></h3>
 <ul>
