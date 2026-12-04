@@ -2,7 +2,7 @@
 
 **conjure-cp:** 2% with examples, 96% documented -- 1/54/56
 **conjure-cp-cli:** 0% with examples, 48% documented -- 0/118/248
-**conjure-cp-core:** 2% with examples, 52% documented -- 22/598/1142
+**conjure-cp-core:** 2% with examples, 52% documented -- 22/596/1138
 **conjure-cp-enum-compatibility-macro:** 33% with examples, 100% documented -- 1/3/3
 **conjure-cp-essence-macros:** 67% with examples, 67% documented -- 2/2/3
 **conjure-cp-essence-parser:** 0% with examples, 15% documented -- 0/30/194
@@ -12,7 +12,7 @@
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
 PR: [#2074](https://github.com/conjure-cp/conjure-oxide/pull/2074)
-Commit: [56e2a0633b160ab851823d1bdf545577a5347a93](https://github.com/conjure-cp/conjure-oxide/commit/56e2a0633b160ab851823d1bdf545577a5347a93)
+Commit: [f988a950ab7bb39c86582a41b371a676d388605b](https://github.com/conjure-cp/conjure-oxide/commit/f988a950ab7bb39c86582a41b371a676d388605b)
 
 ## RustDoc coverage for `conjure-cp`
 
@@ -52,8 +52,6 @@ Commit: [56e2a0633b160ab851823d1bdf545577a5347a93](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/domains/range.rs | ❌ 0% *(0/6)* | ❌ 0% *(0/6)* |
 | crates/conjure-cp-core/src/ast/enumerated.rs | ❌ 0% *(0/15)* | ❌ 0% *(0/15)* |
 | crates/conjure-cp-core/src/context.rs | ❌ 0% *(0/12)* | ❌ 0% *(0/12)* |
-| crates/conjure-cp-core/src/parse/mod.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
-| crates/conjure-cp-core/src/parse/parse_model.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/representation/mod.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/representation/store.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/representation/util.rs | ❌ 0% *(0/3)* | ❌ 0% *(0/3)* |
@@ -124,7 +122,6 @@ Commit: [56e2a0633b160ab851823d1bdf545577a5347a93](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/pretty.rs | ✅ 100% *(12/12)* | ❌ 0% *(0/12)* |
 | crates/conjure-cp-core/src/domain_tightening.rs | ✅ 100% *(2/2)* | ❌ 0% *(0/2)* |
 | crates/conjure-cp-core/src/objective.rs | ✅ 100% *(2/2)* | ❌ 0% *(0/2)* |
-| crates/conjure-cp-core/src/parse/example_models.rs | ✅ 100% *(2/2)* | ❌ 0% *(0/2)* |
 | crates/conjure-cp-core/src/representation/default_impls.rs | ✅ 100% *(5/5)* | ❌ 0% *(0/5)* |
 | crates/conjure-cp-core/src/representation/uniform.rs | ✅ 100% *(2/2)* | ❌ 0% *(0/2)* |
 | crates/conjure-cp-core/src/rule_engine/rewrite.rs | ✅ 100% *(1/1)* | ❌ 0% *(0/1)* |
