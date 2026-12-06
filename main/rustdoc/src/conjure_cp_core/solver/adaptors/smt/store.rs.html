@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/conjure-cp-core/src/solver/adaptors/smt/store.rs`."><title>store.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="conjure_cp_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (61893d563 2026-12-04)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../src-files.js"></script><script defer src="../../../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">conjure_cp_core/solver/adaptors/smt/</div>store.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="kw">use </span>std::collections::{BTreeMap, BTreeSet, HashMap};
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/conjure-cp-core/src/solver/adaptors/smt/store.rs`."><title>store.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-1e18a8e7.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="conjure_cp_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.102.0-nightly (522d96a57 2026-12-05)" data-channel="nightly" data-search-js="search-085293d4.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-9b351432.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../src-files.js"></script><script defer src="../../../../../static.files/main-419f3a3f.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">conjure_cp_core/solver/adaptors/smt/</div>store.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="kw">use </span>std::collections::{BTreeMap, BTreeSet, HashMap};
 <a href=#2 id=2 data-nosnippet>2</a>
 <a href=#3 id=3 data-nosnippet>3</a><span class="kw">use </span>itertools::Itertools;
 <a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span>z3::{Context, Model, Solvable, SortKind, Symbol, Translate, ast::<span class="kw-2">*</span>};
@@ -289,59 +289,64 @@
 <a href=#289 id=289 data-nosnippet>289</a>        (<span class="kw">_</span>, GroundDomain::Matrix(val_domain, idx_domains, <span class="kw">_</span>)) =&gt; {
 <a href=#290 id=290 data-nosnippet>290</a>            <span class="kw">let </span>arr_ast = lit_ast.as_array().unwrap();
 <a href=#291 id=291 data-nosnippet>291</a>
-<a href=#292 id=292 data-nosnippet>292</a>            <span class="kw">let </span>inner_domain = <span class="kw">match </span>idx_domains.as_slice() {
-<a href=#293 id=293 data-nosnippet>293</a>                [idx_domain] =&gt; val_domain.clone(),
-<a href=#294 id=294 data-nosnippet>294</a>                [idx_domain, tail @ ..] =&gt; Moo::new(GroundDomain::Matrix(
-<a href=#295 id=295 data-nosnippet>295</a>                    val_domain.clone(),
-<a href=#296 id=296 data-nosnippet>296</a>                    tail.to_vec(),
-<a href=#297 id=297 data-nosnippet>297</a>                    <span class="prelude-val">None</span>,
-<a href=#298 id=298 data-nosnippet>298</a>                )),
-<a href=#299 id=299 data-nosnippet>299</a>                [] =&gt; <span class="kw">return </span><span class="prelude-val">Err</span>(SolverError::Runtime(<span class="string">"empty matrix index domain"</span>.into())),
-<a href=#300 id=300 data-nosnippet>300</a>            };
-<a href=#301 id=301 data-nosnippet>301</a>
-<a href=#302 id=302 data-nosnippet>302</a>            <span class="comment">// Indices are positions, always in the integer theory; see `domain_to_sort`.
-<a href=#303 id=303 data-nosnippet>303</a>            </span><span class="kw">let </span>indices = domain_to_ast_vec(IntTheory::Lia, <span class="kw-2">&amp;</span>idx_domains[<span class="number">0</span>])<span class="question-mark">?</span>;
-<a href=#304 id=304 data-nosnippet>304</a>            <span class="kw">let </span>elements_res: <span class="prelude-ty">Result</span>&lt;Vec&lt;<span class="kw">_</span>&gt;, <span class="kw">_</span>&gt; = indices
-<a href=#305 id=305 data-nosnippet>305</a>                .iter()
-<a href=#306 id=306 data-nosnippet>306</a>                .map(|idx| model.eval(<span class="kw-2">&amp;</span>arr_ast.select(idx), model_completion).unwrap())
-<a href=#307 id=307 data-nosnippet>307</a>                .map(|ast| interpret(model, (<span class="kw-2">&amp;</span>inner_domain, <span class="kw-2">&amp;</span>ast), model_completion))
-<a href=#308 id=308 data-nosnippet>308</a>                .map(|res| res.map(|(<span class="kw">_</span>, lit)| lit))
-<a href=#309 id=309 data-nosnippet>309</a>                .collect();
-<a href=#310 id=310 data-nosnippet>310</a>            <span class="kw">let </span>elements = elements_res<span class="question-mark">?</span>;
-<a href=#311 id=311 data-nosnippet>311</a>
-<a href=#312 id=312 data-nosnippet>312</a>            <span class="prelude-val">Ok</span>(Literal::AbstractLiteral(AbstractLiteral::Matrix(
-<a href=#313 id=313 data-nosnippet>313</a>                elements,
-<a href=#314 id=314 data-nosnippet>314</a>                domain.clone(),
-<a href=#315 id=315 data-nosnippet>315</a>            )))
-<a href=#316 id=316 data-nosnippet>316</a>        }
-<a href=#317 id=317 data-nosnippet>317</a>        (<span class="kw">_</span>, GroundDomain::Set(<span class="kw">_</span>, val_domain)) =&gt; {
-<a href=#318 id=318 data-nosnippet>318</a>            <span class="kw">let </span>set_ast = lit_ast.as_set().unwrap();
-<a href=#319 id=319 data-nosnippet>319</a>
-<a href=#320 id=320 data-nosnippet>320</a>            <span class="comment">// Collect every member of the domain that is in the set
-<a href=#321 id=321 data-nosnippet>321</a>            </span><span class="kw">let </span>dom_iter = val_domain
-<a href=#322 id=322 data-nosnippet>322</a>                .values()
-<a href=#323 id=323 data-nosnippet>323</a>                .map_err(|<span class="kw">_</span>| SolverError::Runtime(<span class="string">"could not construct domain iterator"</span>.into()))<span class="question-mark">?</span>;
-<a href=#324 id=324 data-nosnippet>324</a>            <span class="kw">let </span>members: <span class="prelude-ty">Result</span>&lt;Vec&lt;Literal&gt;, SolverError&gt; = dom_iter
-<a href=#325 id=325 data-nosnippet>325</a>                .map(|lit| {
-<a href=#326 id=326 data-nosnippet>326</a>                    <span class="comment">// We want to bubble errors up but also only collect set members
-<a href=#327 id=327 data-nosnippet>327</a>                    </span><span class="kw">let </span>lit_ast = literal_to_ast(theory, <span class="kw-2">&amp;</span>lit)<span class="question-mark">?</span>;
-<a href=#328 id=328 data-nosnippet>328</a>                    <span class="kw">let </span>is_member = model
-<a href=#329 id=329 data-nosnippet>329</a>                        .eval(<span class="kw-2">&amp;</span>set_ast.member(<span class="kw-2">&amp;</span>lit_ast), model_completion)
-<a href=#330 id=330 data-nosnippet>330</a>                        .unwrap()
-<a href=#331 id=331 data-nosnippet>331</a>                        .as_bool()
-<a href=#332 id=332 data-nosnippet>332</a>                        .unwrap();
-<a href=#333 id=333 data-nosnippet>333</a>                    <span class="prelude-val">Ok</span>(is_member.then_some(lit))
-<a href=#334 id=334 data-nosnippet>334</a>                })
-<a href=#335 id=335 data-nosnippet>335</a>                .filter_map(|res: <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;Literal&gt;, SolverError&gt;| res.ok().flatten().map(<span class="prelude-val">Ok</span>))
-<a href=#336 id=336 data-nosnippet>336</a>                .collect();
-<a href=#337 id=337 data-nosnippet>337</a>            <span class="kw">let </span>members = members<span class="question-mark">?</span>;
-<a href=#338 id=338 data-nosnippet>338</a>
-<a href=#339 id=339 data-nosnippet>339</a>            <span class="prelude-val">Ok</span>(Literal::AbstractLiteral(AbstractLiteral::Set(members)))
-<a href=#340 id=340 data-nosnippet>340</a>        }
-<a href=#341 id=341 data-nosnippet>341</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(SolverError::RuntimeNotImplemented(<span class="macro">format!</span>(
-<a href=#342 id=342 data-nosnippet>342</a>            <span class="string">"conversion from AST to literal of type '{domain}' not implemented: {lit_ast}"
-<a href=#343 id=343 data-nosnippet>343</a>        </span>))),
-<a href=#344 id=344 data-nosnippet>344</a>    }<span class="question-mark">?</span>;
-<a href=#345 id=345 data-nosnippet>345</a>    <span class="prelude-val">Ok</span>((lit_ast, literal))
-<a href=#346 id=346 data-nosnippet>346</a>}
+<a href=#292 id=292 data-nosnippet>292</a>            <span class="kw">let </span><span class="prelude-val">Some</span>((index_domain, remaining)) = idx_domains.split_first() <span class="kw">else </span>{
+<a href=#293 id=293 data-nosnippet>293</a>                <span class="kw">return </span><span class="prelude-val">Err</span>(SolverError::Runtime(<span class="string">"empty matrix index domain"</span>.into()));
+<a href=#294 id=294 data-nosnippet>294</a>            };
+<a href=#295 id=295 data-nosnippet>295</a>            <span class="kw">let </span>inner_domain = <span class="kw">if </span>remaining.is_empty() {
+<a href=#296 id=296 data-nosnippet>296</a>                val_domain.clone()
+<a href=#297 id=297 data-nosnippet>297</a>            } <span class="kw">else </span>{
+<a href=#298 id=298 data-nosnippet>298</a>                Moo::new(GroundDomain::Matrix(
+<a href=#299 id=299 data-nosnippet>299</a>                    val_domain.clone(),
+<a href=#300 id=300 data-nosnippet>300</a>                    remaining.to_vec(),
+<a href=#301 id=301 data-nosnippet>301</a>                    <span class="prelude-val">None</span>,
+<a href=#302 id=302 data-nosnippet>302</a>                ))
+<a href=#303 id=303 data-nosnippet>303</a>            };
+<a href=#304 id=304 data-nosnippet>304</a>
+<a href=#305 id=305 data-nosnippet>305</a>            <span class="comment">// Indices are positions, always in the integer theory; see `domain_to_sort`.
+<a href=#306 id=306 data-nosnippet>306</a>            </span><span class="kw">let </span>indices = domain_to_ast_vec(IntTheory::Lia, index_domain)<span class="question-mark">?</span>;
+<a href=#307 id=307 data-nosnippet>307</a>            <span class="kw">let </span>elements_res: <span class="prelude-ty">Result</span>&lt;Vec&lt;<span class="kw">_</span>&gt;, <span class="kw">_</span>&gt; = indices
+<a href=#308 id=308 data-nosnippet>308</a>                .iter()
+<a href=#309 id=309 data-nosnippet>309</a>                .map(|idx| model.eval(<span class="kw-2">&amp;</span>arr_ast.select(idx), model_completion).unwrap())
+<a href=#310 id=310 data-nosnippet>310</a>                .map(|ast| interpret(model, (<span class="kw-2">&amp;</span>inner_domain, <span class="kw-2">&amp;</span>ast), model_completion))
+<a href=#311 id=311 data-nosnippet>311</a>                .map(|res| res.map(|(<span class="kw">_</span>, lit)| lit))
+<a href=#312 id=312 data-nosnippet>312</a>                .collect();
+<a href=#313 id=313 data-nosnippet>313</a>            <span class="kw">let </span>elements = elements_res<span class="question-mark">?</span>;
+<a href=#314 id=314 data-nosnippet>314</a>
+<a href=#315 id=315 data-nosnippet>315</a>            <span class="comment">// A matrix literal stores the index domain of this dimension. The full
+<a href=#316 id=316 data-nosnippet>316</a>            // matrix domain includes its values and any remaining dimensions.
+<a href=#317 id=317 data-nosnippet>317</a>            </span><span class="prelude-val">Ok</span>(Literal::AbstractLiteral(AbstractLiteral::Matrix(
+<a href=#318 id=318 data-nosnippet>318</a>                elements,
+<a href=#319 id=319 data-nosnippet>319</a>                index_domain.clone(),
+<a href=#320 id=320 data-nosnippet>320</a>            )))
+<a href=#321 id=321 data-nosnippet>321</a>        }
+<a href=#322 id=322 data-nosnippet>322</a>        (<span class="kw">_</span>, GroundDomain::Set(<span class="kw">_</span>, val_domain)) =&gt; {
+<a href=#323 id=323 data-nosnippet>323</a>            <span class="kw">let </span>set_ast = lit_ast.as_set().unwrap();
+<a href=#324 id=324 data-nosnippet>324</a>
+<a href=#325 id=325 data-nosnippet>325</a>            <span class="comment">// Collect every member of the domain that is in the set
+<a href=#326 id=326 data-nosnippet>326</a>            </span><span class="kw">let </span>dom_iter = val_domain
+<a href=#327 id=327 data-nosnippet>327</a>                .values()
+<a href=#328 id=328 data-nosnippet>328</a>                .map_err(|<span class="kw">_</span>| SolverError::Runtime(<span class="string">"could not construct domain iterator"</span>.into()))<span class="question-mark">?</span>;
+<a href=#329 id=329 data-nosnippet>329</a>            <span class="kw">let </span>members: <span class="prelude-ty">Result</span>&lt;Vec&lt;Literal&gt;, SolverError&gt; = dom_iter
+<a href=#330 id=330 data-nosnippet>330</a>                .map(|lit| {
+<a href=#331 id=331 data-nosnippet>331</a>                    <span class="comment">// We want to bubble errors up but also only collect set members
+<a href=#332 id=332 data-nosnippet>332</a>                    </span><span class="kw">let </span>lit_ast = literal_to_ast(theory, <span class="kw-2">&amp;</span>lit)<span class="question-mark">?</span>;
+<a href=#333 id=333 data-nosnippet>333</a>                    <span class="kw">let </span>is_member = model
+<a href=#334 id=334 data-nosnippet>334</a>                        .eval(<span class="kw-2">&amp;</span>set_ast.member(<span class="kw-2">&amp;</span>lit_ast), model_completion)
+<a href=#335 id=335 data-nosnippet>335</a>                        .unwrap()
+<a href=#336 id=336 data-nosnippet>336</a>                        .as_bool()
+<a href=#337 id=337 data-nosnippet>337</a>                        .unwrap();
+<a href=#338 id=338 data-nosnippet>338</a>                    <span class="prelude-val">Ok</span>(is_member.then_some(lit))
+<a href=#339 id=339 data-nosnippet>339</a>                })
+<a href=#340 id=340 data-nosnippet>340</a>                .filter_map(|res: <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;Literal&gt;, SolverError&gt;| res.ok().flatten().map(<span class="prelude-val">Ok</span>))
+<a href=#341 id=341 data-nosnippet>341</a>                .collect();
+<a href=#342 id=342 data-nosnippet>342</a>            <span class="kw">let </span>members = members<span class="question-mark">?</span>;
+<a href=#343 id=343 data-nosnippet>343</a>
+<a href=#344 id=344 data-nosnippet>344</a>            <span class="prelude-val">Ok</span>(Literal::AbstractLiteral(AbstractLiteral::Set(members)))
+<a href=#345 id=345 data-nosnippet>345</a>        }
+<a href=#346 id=346 data-nosnippet>346</a>        <span class="kw">_ </span>=&gt; <span class="prelude-val">Err</span>(SolverError::RuntimeNotImplemented(<span class="macro">format!</span>(
+<a href=#347 id=347 data-nosnippet>347</a>            <span class="string">"conversion from AST to literal of type '{domain}' not implemented: {lit_ast}"
+<a href=#348 id=348 data-nosnippet>348</a>        </span>))),
+<a href=#349 id=349 data-nosnippet>349</a>    }<span class="question-mark">?</span>;
+<a href=#350 id=350 data-nosnippet>350</a>    <span class="prelude-val">Ok</span>((lit_ast, literal))
+<a href=#351 id=351 data-nosnippet>351</a>}
 </code></pre></div></section></main></body></html>
