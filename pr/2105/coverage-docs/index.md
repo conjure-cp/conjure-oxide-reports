@@ -2,7 +2,7 @@
 
 **conjure-cp:** 2% with examples, 96% documented -- 1/54/56
 **conjure-cp-cli:** 0% with examples, 48% documented -- 0/118/248
-**conjure-cp-core:** 2% with examples, 53% documented -- 22/605/1152
+**conjure-cp-core:** 2% with examples, 53% documented -- 22/606/1153
 **conjure-cp-enum-compatibility-macro:** 33% with examples, 100% documented -- 1/3/3
 **conjure-cp-essence-macros:** 67% with examples, 67% documented -- 2/2/3
 **conjure-cp-essence-parser:** 0% with examples, 15% documented -- 0/30/194
@@ -12,7 +12,7 @@
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
 PR: [#2105](https://github.com/conjure-cp/conjure-oxide/pull/2105)
-Commit: [41dac4b4f835048c2eee20168f16c7362c067b76](https://github.com/fmckeogh/conjure-oxide/commit/41dac4b4f835048c2eee20168f16c7362c067b76)
+Commit: [f6385d5d9f7f0f5eeec5687b45561974038a0e81](https://github.com/fmckeogh/conjure-oxide/commit/f6385d5d9f7f0f5eeec5687b45561974038a0e81)
 
 ## RustDoc coverage for `conjure-cp`
 
@@ -63,7 +63,6 @@ Commit: [41dac4b4f835048c2eee20168f16c7362c067b76](https://github.com/fmckeogh/c
 | crates/conjure-cp-core/src/utils/mod.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/error.rs | ❌ 11% *(1/9)* | ❌ 0% *(0/9)* |
 | crates/conjure-cp-core/src/utils/view.rs | ❌ 11% *(1/9)* | ❌ 0% *(0/9)* |
-| crates/conjure-cp-core/src/ast/domains/error.rs | ❌ 13% *(1/8)* | ❌ 0% *(0/8)* |
 | crates/conjure-cp-core/src/ast/domains/attrs.rs | ❌ 14% *(8/56)* | ❌ 0% *(0/56)* |
 | crates/conjure-cp-core/src/representation/stored.rs | ❌ 15% *(4/26)* | ❌ 0% *(0/26)* |
 | crates/conjure-cp-core/src/ast/types.rs | ❌ 16% *(3/19)* | ❌ 0% *(0/19)* |
@@ -71,6 +70,7 @@ Commit: [41dac4b4f835048c2eee20168f16c7362c067b76](https://github.com/fmckeogh/c
 | crates/conjure-cp-core/src/stats/rewriter_stats.rs | ❌ 17% *(1/6)* | ❌ 0% *(0/6)* |
 | crates/conjure-cp-core/src/representation/registry.rs | ❌ 20% *(1/5)* | ❌ 0% *(0/5)* |
 | crates/conjure-cp-core/src/solver/adaptors/minion/adaptor.rs | ❌ 21% *(6/28)* | ❌ 0% *(0/28)* |
+| crates/conjure-cp-core/src/ast/domains/error.rs | ❌ 22% *(2/9)* | ❌ 0% *(0/9)* |
 | crates/conjure-cp-core/src/ast/domains/int_val.rs | ❌ 25% *(1/4)* | ❌ 0% *(0/4)* |
 | crates/conjure-cp-core/src/ast/records.rs | ❌ 25% *(1/4)* | ❌ 0% *(0/4)* |
 | crates/conjure-cp-core/src/rule_engine/rewriter_common.rs | ❌ 25% *(1/4)* | ❌ 0% *(0/4)* |
