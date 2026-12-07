@@ -2,7 +2,7 @@
 
 **conjure-cp:** 2% with examples, 96% documented -- 1/54/56
 **conjure-cp-cli:** 0% with examples, 48% documented -- 0/118/248
-**conjure-cp-core:** 2% with examples, 52% documented -- 22/598/1141
+**conjure-cp-core:** 2% with examples, 53% documented -- 22/606/1153
 **conjure-cp-enum-compatibility-macro:** 33% with examples, 100% documented -- 1/3/3
 **conjure-cp-essence-macros:** 67% with examples, 67% documented -- 2/2/3
 **conjure-cp-essence-parser:** 0% with examples, 15% documented -- 0/30/194
@@ -12,7 +12,7 @@
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
 PR: [#2104](https://github.com/conjure-cp/conjure-oxide/pull/2104)
-Commit: [69bb9341b84c9555b7d1cea5b0f5c8529f5b4799](https://github.com/fmckeogh/conjure-oxide/commit/69bb9341b84c9555b7d1cea5b0f5c8529f5b4799)
+Commit: [aa6ab6233123346076eeb0fe5f5aa02d6476881f](https://github.com/fmckeogh/conjure-oxide/commit/aa6ab6233123346076eeb0fe5f5aa02d6476881f)
 
 ## RustDoc coverage for `conjure-cp`
 
@@ -98,6 +98,7 @@ Commit: [69bb9341b84c9555b7d1cea5b0f5c8529f5b4799](https://github.com/fmckeogh/c
 | crates/conjure-cp-core/src/solver/states.rs | ❌ 64% *(7/11)* | ❌ 0% *(0/11)* |
 | crates/conjure-cp-core/src/ast/partial_eval.rs | ❌ 67% *(2/3)* | ❌ 0% *(0/3)* |
 | crates/conjure-cp-core/src/ast/variables.rs | ❌ 67% *(2/3)* | ❌ 0% *(0/3)* |
+| crates/conjure-cp-core/src/collections.rs | ❌ 67% *(8/12)* | ❌ 0% *(0/12)* |
 | crates/conjure-cp-core/src/instantiate.rs | ❌ 67% *(2/3)* | ❌ 0% *(0/3)* |
 | crates/conjure-cp-core/src/solver/model_modifier.rs | ❌ 70% *(7/10)* | ❌ 0% *(0/10)* |
 | crates/conjure-cp-core/src/ast/domains/unresolved.rs | ❌ 74% *(14/19)* | ❌ 0% *(0/19)* |
