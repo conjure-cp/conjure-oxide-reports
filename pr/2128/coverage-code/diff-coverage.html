@@ -1,0 +1,393 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.01//EN" "http://www.w3.org/TR/html4/strict.dtd">
+<html>
+    <head>
+        <meta http-equiv='Content-Type' content='text/html; charset=utf-8'>
+        <title>Diff Coverage</title>
+        <style>
+            .src-snippet { margin-top: 2em; }
+            .src-name { font-weight: bold; }
+            .snippets {
+                border-top: 1px solid #bdbdbd;
+                border-bottom: 1px solid #bdbdbd;
+            }
+            pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.hll { background-color: #ffcccc }
+.c { color: #3D7B7B; font-style: italic } /* Comment */
+.err { border: 1px solid #F00 } /* Error */
+.k { color: #008000; font-weight: bold } /* Keyword */
+.o { color: #666 } /* Operator */
+.ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.cp { color: #9C6500 } /* Comment.Preproc */
+.cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.gd { color: #A00000 } /* Generic.Deleted */
+.ge { font-style: italic } /* Generic.Emph */
+.ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.gr { color: #E40000 } /* Generic.Error */
+.gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.gi { color: #008400 } /* Generic.Inserted */
+.go { color: #717171 } /* Generic.Output */
+.gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.gs { font-weight: bold } /* Generic.Strong */
+.gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.gt { color: #04D } /* Generic.Traceback */
+.kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.kp { color: #008000 } /* Keyword.Pseudo */
+.kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.kt { color: #B00040 } /* Keyword.Type */
+.m { color: #666 } /* Literal.Number */
+.s { color: #BA2121 } /* Literal.String */
+.na { color: #687822 } /* Name.Attribute */
+.nb { color: #008000 } /* Name.Builtin */
+.nc { color: #00F; font-weight: bold } /* Name.Class */
+.no { color: #800 } /* Name.Constant */
+.nd { color: #A2F } /* Name.Decorator */
+.ni { color: #717171; font-weight: bold } /* Name.Entity */
+.ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.nf { color: #00F } /* Name.Function */
+.nl { color: #767600 } /* Name.Label */
+.nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.nt { color: #008000; font-weight: bold } /* Name.Tag */
+.nv { color: #19177C } /* Name.Variable */
+.ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.w { color: #BBB } /* Text.Whitespace */
+.mb { color: #666 } /* Literal.Number.Bin */
+.mf { color: #666 } /* Literal.Number.Float */
+.mh { color: #666 } /* Literal.Number.Hex */
+.mi { color: #666 } /* Literal.Number.Integer */
+.mo { color: #666 } /* Literal.Number.Oct */
+.sa { color: #BA2121 } /* Literal.String.Affix */
+.sb { color: #BA2121 } /* Literal.String.Backtick */
+.sc { color: #BA2121 } /* Literal.String.Char */
+.dl { color: #BA2121 } /* Literal.String.Delimiter */
+.sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.s2 { color: #BA2121 } /* Literal.String.Double */
+.se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.sh { color: #BA2121 } /* Literal.String.Heredoc */
+.si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.sx { color: #008000 } /* Literal.String.Other */
+.sr { color: #A45A77 } /* Literal.String.Regex */
+.s1 { color: #BA2121 } /* Literal.String.Single */
+.ss { color: #19177C } /* Literal.String.Symbol */
+.bp { color: #008000 } /* Name.Builtin.Pseudo */
+.fm { color: #00F } /* Name.Function.Magic */
+.vc { color: #19177C } /* Name.Variable.Class */
+.vg { color: #19177C } /* Name.Variable.Global */
+.vi { color: #19177C } /* Name.Variable.Instance */
+.vm { color: #19177C } /* Name.Variable.Magic */
+.il { color: #666 } /* Literal.Number.Integer.Long */
+.diff-cover-covered-line { background-color: #ddffdd; }
+        </style>
+    </head>
+    <body>
+        <h1>Diff Coverage</h1>
+        <p>Diff: 0986c9461b3e8cb78e21562f0ab6880695d03c6c...HEAD, staged and unstaged changes</p>
+        <ul>
+            <li><b>Total</b>: 90 lines</li>
+            <li><b>Missing</b>: 18 lines</li>
+            <li><b>Coverage</b>: 80%</li>
+        </ul>
+        <table border="1">
+            <tr>
+                <th>Source File</th>
+                <th>Diff Coverage (%)</th>
+                <th>Missing Lines</th>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-core/src/ast/eval.rs</td>
+                <td>100%</td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-core/src/ast/expressions.rs</td>
+                <td>80.0%</td>
+                <td>923</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-core/src/ast/matrix.rs</td>
+                <td>82.8%</td>
+                <td>213,439,449,455,457-458,460,462,469,489</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-core/src/ast/partial_eval.rs</td>
+                <td>83.3%</td>
+                <td>253</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-rules/src/types/matrix/components/representation.rs</td>
+                <td>100%</td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-rules/src/types/matrix/components/vertical.rs</td>
+                <td>68.8%</td>
+                <td>497,499-501,541</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-rules/src/types/matrix/slice.rs</td>
+                <td>0.0%</td>
+                <td>34</td>
+            </tr>
+        </table>
+        <div class="src-snippet">
+            <div class="src-name">crates/conjure-cp-core/src/ast/expressions.rs</div>
+            <div class="snippets">
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">919</span>
+<span class="normal">920</span>
+<span class="normal">921</span>
+<span class="normal">922</span>
+<span class="normal">923</span>
+<span class="normal">924</span>
+<span class="normal">925</span>
+<span class="normal">926</span>
+<span class="normal">927</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/expressions.rs-919" name="crates/conjure-cp-core/src/ast/expressions.rs-919"></a><span class="w">            </span><span class="o">|</span><span class="w"> </span><span class="n">Expression</span><span class="p">::</span><span class="n">SafeSlice</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">matrix</span><span class="p">,</span><span class="w"> </span><span class="n">indices</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-920" name="crates/conjure-cp-core/src/ast/expressions.rs-920"></a><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="p">(</span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="n">index_domains</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">matrix</span><span class="p">.</span><span class="n">domain_of</span><span class="p">()</span><span class="o">?</span><span class="p">.</span><span class="n">as_matrix</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-921" name="crates/conjure-cp-core/src/ast/expressions.rs-921"></a><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="n">retained</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">super</span><span class="p">::</span><span class="n">matrix</span><span class="p">::</span><span class="n">retained_domains</span><span class="p">(</span><span class="n">index_domains</span><span class="p">,</span><span class="w"> </span><span class="n">indices</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-922" name="crates/conjure-cp-core/src/ast/expressions.rs-922"></a><span class="w">                </span><span class="k">if</span><span class="w"> </span><span class="n">retained</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-923" name="crates/conjure-cp-core/src/ast/expressions.rs-923"></a><span class="hll"><span class="w">                    </span><span class="nb">Some</span><span class="p">(</span><span class="n">element</span><span class="p">)</span>
+</span><a id="crates/conjure-cp-core/src/ast/expressions.rs-924" name="crates/conjure-cp-core/src/ast/expressions.rs-924"></a><span class="w">                </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-925" name="crates/conjure-cp-core/src/ast/expressions.rs-925"></a><span class="w">                    </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="n">matrix</span><span class="p">(</span><span class="n">element</span><span class="p">,</span><span class="w"> </span><span class="n">retained</span><span class="p">))</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-926" name="crates/conjure-cp-core/src/ast/expressions.rs-926"></a><span class="w">                </span><span class="p">}</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-927" name="crates/conjure-cp-core/src/ast/expressions.rs-927"></a><span class="w">            </span><span class="p">}</span>
+</pre></div></td></tr></table></div>
+
+            </div>
+        </div>
+        <div class="src-snippet">
+            <div class="src-name">crates/conjure-cp-core/src/ast/matrix.rs</div>
+            <div class="snippets">
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">209</span>
+<span class="normal">210</span>
+<span class="normal">211</span>
+<span class="normal">212</span>
+<span class="normal">213</span>
+<span class="normal">214</span>
+<span class="normal">215</span>
+<span class="normal">216</span>
+<span class="normal">217</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/matrix.rs-209" name="crates/conjure-cp-core/src/ast/matrix.rs-209"></a><span class="w">            </span><span class="p">.</span><span class="n">resolve</span><span class="p">()</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-210" name="crates/conjure-cp-core/src/ast/matrix.rs-210"></a><span class="w">            </span><span class="p">.</span><span class="n">and_then</span><span class="p">(</span><span class="o">|</span><span class="n">domain</span><span class="o">|</span><span class="w"> </span><span class="n">domain</span><span class="p">.</span><span class="n">len_usize</span><span class="p">())</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-211" name="crates/conjure-cp-core/src/ast/matrix.rs-211"></a><span class="w">            </span><span class="p">.</span><span class="n">unwrap_or_else</span><span class="p">(</span><span class="o">|</span><span class="n">error</span><span class="o">|</span><span class="w"> </span><span class="n">bug</span><span class="o">!</span><span class="p">(</span><span class="s">&quot;Cannot reconstruct an empty matrix axis: {error}&quot;</span><span class="p">));</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-212" name="crates/conjure-cp-core/src/ast/matrix.rs-212"></a><span class="w">        </span><span class="k">if</span><span class="w"> </span><span class="n">len</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="mi">0</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-213" name="crates/conjure-cp-core/src/ast/matrix.rs-213"></a><span class="hll"><span class="w">            </span><span class="fm">vec!</span><span class="p">[]</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-214" name="crates/conjure-cp-core/src/ast/matrix.rs-214"></a><span class="w">        </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-215" name="crates/conjure-cp-core/src/ast/matrix.rs-215"></a><span class="w">            </span><span class="fm">vec!</span><span class="p">[</span><span class="n">inner</span><span class="p">(</span><span class="o">&amp;</span><span class="p">[]);</span><span class="w"> </span><span class="n">len</span><span class="p">]</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-216" name="crates/conjure-cp-core/src/ast/matrix.rs-216"></a><span class="w">        </span><span class="p">}</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-217" name="crates/conjure-cp-core/src/ast/matrix.rs-217"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">435</span>
+<span class="normal">436</span>
+<span class="normal">437</span>
+<span class="normal">438</span>
+<span class="normal">439</span>
+<span class="normal">440</span>
+<span class="normal">441</span>
+<span class="normal">442</span>
+<span class="normal">443</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/matrix.rs-435" name="crates/conjure-cp-core/src/ast/matrix.rs-435"></a><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">index</span><span class="o">|</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-436" name="crates/conjure-cp-core/src/ast/matrix.rs-436"></a><span class="w">            </span><span class="nb">Some</span><span class="p">(</span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">super</span><span class="p">::</span><span class="n">eval_constant</span><span class="p">(</span><span class="n">index</span><span class="p">).</span><span class="n">map</span><span class="p">(</span><span class="nb">Some</span><span class="p">),</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-437" name="crates/conjure-cp-core/src/ast/matrix.rs-437"></a><span class="w">            </span><span class="nb">None</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="nb">None</span><span class="p">),</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-438" name="crates/conjure-cp-core/src/ast/matrix.rs-438"></a><span class="w">        </span><span class="p">})</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-439" name="crates/conjure-cp-core/src/ast/matrix.rs-439"></a><span class="hll"><span class="w">        </span><span class="p">.</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;&gt;</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-440" name="crates/conjure-cp-core/src/ast/matrix.rs-440"></a><span class="w">    </span><span class="n">slice_at</span><span class="p">(</span><span class="n">subject</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">indices</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-441" name="crates/conjure-cp-core/src/ast/matrix.rs-441"></a><span class="p">}</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-442" name="crates/conjure-cp-core/src/ast/matrix.rs-442"></a>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-443" name="crates/conjure-cp-core/src/ast/matrix.rs-443"></a><span class="sd">/// Descend through fixed indices and rebuild every open axis in order.</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">445</span>
+<span class="normal">446</span>
+<span class="normal">447</span>
+<span class="normal">448</span>
+<span class="normal">449</span>
+<span class="normal">450</span>
+<span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/matrix.rs-445" name="crates/conjure-cp-core/src/ast/matrix.rs-445"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">((</span><span class="n">index</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">))</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">indices</span><span class="p">.</span><span class="n">split_first</span><span class="p">()</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-446" name="crates/conjure-cp-core/src/ast/matrix.rs-446"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">subject</span><span class="p">.</span><span class="n">clone</span><span class="p">());</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-447" name="crates/conjure-cp-core/src/ast/matrix.rs-447"></a><span class="w">    </span><span class="p">};</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-448" name="crates/conjure-cp-core/src/ast/matrix.rs-448"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">AbstractLiteral</span><span class="p">::</span><span class="n">Matrix</span><span class="p">(</span><span class="n">elements</span><span class="p">,</span><span class="w"> </span><span class="n">domain</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">subject</span><span class="p">.</span><span class="n">as_nested_matrix</span><span class="p">()</span><span class="o">?</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-449" name="crates/conjure-cp-core/src/ast/matrix.rs-449"></a><span class="hll"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-450" name="crates/conjure-cp-core/src/ast/matrix.rs-450"></a><span class="w">    </span><span class="p">};</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-451" name="crates/conjure-cp-core/src/ast/matrix.rs-451"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-452" name="crates/conjure-cp-core/src/ast/matrix.rs-452"></a><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">ground</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Into</span><span class="p">::</span><span class="o">&lt;</span><span class="n">DomainPtr</span><span class="o">&gt;</span><span class="p">::</span><span class="n">into</span><span class="p">(</span><span class="n">domain</span><span class="p">.</span><span class="n">clone</span><span class="p">()).</span><span class="n">resolve</span><span class="p">().</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-453" name="crates/conjure-cp-core/src/ast/matrix.rs-453"></a><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">ground</span><span class="p">.</span><span class="n">values</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">451</span>
+<span class="normal">452</span>
+<span class="normal">453</span>
+<span class="normal">454</span>
+<span class="normal">455</span>
+<span class="normal">456</span>
+<span class="normal">457</span>
+<span class="normal">458</span>
+<span class="normal">459</span>
+<span class="normal">460</span>
+<span class="normal">461</span>
+<span class="normal">462</span>
+<span class="normal">463</span>
+<span class="normal">464</span>
+<span class="normal">465</span>
+<span class="normal">466</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/matrix.rs-451" name="crates/conjure-cp-core/src/ast/matrix.rs-451"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-452" name="crates/conjure-cp-core/src/ast/matrix.rs-452"></a><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">ground</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Into</span><span class="p">::</span><span class="o">&lt;</span><span class="n">DomainPtr</span><span class="o">&gt;</span><span class="p">::</span><span class="n">into</span><span class="p">(</span><span class="n">domain</span><span class="p">.</span><span class="n">clone</span><span class="p">()).</span><span class="n">resolve</span><span class="p">().</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-453" name="crates/conjure-cp-core/src/ast/matrix.rs-453"></a><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">position</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">match</span><span class="w"> </span><span class="n">ground</span><span class="p">.</span><span class="n">values</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-454" name="crates/conjure-cp-core/src/ast/matrix.rs-454"></a><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="k">mut</span><span class="w"> </span><span class="n">values</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">values</span><span class="p">.</span><span class="n">position</span><span class="p">(</span><span class="o">|</span><span class="n">value</span><span class="o">|</span><span class="w"> </span><span class="n">value</span><span class="p">.</span><span class="n">essence_cmp</span><span class="p">(</span><span class="n">index</span><span class="p">).</span><span class="n">is_eq</span><span class="p">())</span><span class="o">?</span><span class="p">,</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-455" name="crates/conjure-cp-core/src/ast/matrix.rs-455"></a><span class="hll"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="fm">matches!</span><span class="p">(</span><span class="n">ground</span><span class="p">.</span><span class="n">as_ref</span><span class="p">(),</span><span class="w"> </span><span class="n">GroundDomain</span><span class="p">::</span><span class="n">Int</span><span class="p">(</span><span class="n">ranges</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="k">if</span><span class="w"> </span><span class="n">ranges</span><span class="p">.</span><span class="n">as_slice</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p">[</span><span class="n">Range</span><span class="p">::</span><span class="n">UnboundedR</span><span class="p">(</span><span class="mi">1</span><span class="p">)])</span><span class="w"> </span><span class="o">=&gt;</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-456" name="crates/conjure-cp-core/src/ast/matrix.rs-456"></a><span class="w">            </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-457" name="crates/conjure-cp-core/src/ast/matrix.rs-457"></a><span class="hll"><span class="w">                </span><span class="kd">let</span><span class="w"> </span><span class="n">Literal</span><span class="p">::</span><span class="n">Int</span><span class="p">(</span><span class="n">index</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">index</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-458" name="crates/conjure-cp-core/src/ast/matrix.rs-458"></a><span class="hll"><span class="w">                    </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-459" name="crates/conjure-cp-core/src/ast/matrix.rs-459"></a><span class="w">                </span><span class="p">};</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-460" name="crates/conjure-cp-core/src/ast/matrix.rs-460"></a><span class="hll"><span class="w">                </span><span class="kt">usize</span><span class="p">::</span><span class="n">try_from</span><span class="p">(</span><span class="n">index</span><span class="p">.</span><span class="n">checked_sub</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">?</span><span class="p">).</span><span class="n">ok</span><span class="p">()</span><span class="o">?</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-461" name="crates/conjure-cp-core/src/ast/matrix.rs-461"></a><span class="w">            </span><span class="p">}</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-462" name="crates/conjure-cp-core/src/ast/matrix.rs-462"></a><span class="hll"><span class="w">            </span><span class="nb">Err</span><span class="p">(</span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">,</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-463" name="crates/conjure-cp-core/src/ast/matrix.rs-463"></a><span class="w">        </span><span class="p">};</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-464" name="crates/conjure-cp-core/src/ast/matrix.rs-464"></a><span class="w">        </span><span class="n">slice_at</span><span class="p">(</span><span class="n">elements</span><span class="p">.</span><span class="n">get</span><span class="p">(</span><span class="n">position</span><span class="p">)</span><span class="o">?</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-465" name="crates/conjure-cp-core/src/ast/matrix.rs-465"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-466" name="crates/conjure-cp-core/src/ast/matrix.rs-466"></a><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">elements</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">465</span>
+<span class="normal">466</span>
+<span class="normal">467</span>
+<span class="normal">468</span>
+<span class="normal">469</span>
+<span class="normal">470</span>
+<span class="normal">471</span>
+<span class="normal">472</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/matrix.rs-465" name="crates/conjure-cp-core/src/ast/matrix.rs-465"></a><span class="w">    </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-466" name="crates/conjure-cp-core/src/ast/matrix.rs-466"></a><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="n">rows</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">elements</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-467" name="crates/conjure-cp-core/src/ast/matrix.rs-467"></a><span class="w">            </span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-468" name="crates/conjure-cp-core/src/ast/matrix.rs-468"></a><span class="w">            </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="o">|</span><span class="n">e</span><span class="o">|</span><span class="w"> </span><span class="n">slice_at</span><span class="p">(</span><span class="n">e</span><span class="p">,</span><span class="w"> </span><span class="n">rest</span><span class="p">))</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-469" name="crates/conjure-cp-core/src/ast/matrix.rs-469"></a><span class="hll"><span class="w">            </span><span class="p">.</span><span class="n">collect</span><span class="p">::</span><span class="o">&lt;</span><span class="nb">Option</span><span class="o">&lt;</span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">_</span><span class="o">&gt;&gt;&gt;</span><span class="p">()</span><span class="o">?</span><span class="p">;</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-470" name="crates/conjure-cp-core/src/ast/matrix.rs-470"></a><span class="w">        </span><span class="nb">Some</span><span class="p">(</span><span class="n">AbstractLiteral</span><span class="p">::</span><span class="n">Matrix</span><span class="p">(</span><span class="n">rows</span><span class="p">,</span><span class="w"> </span><span class="n">domain</span><span class="p">.</span><span class="n">clone</span><span class="p">()).</span><span class="n">into</span><span class="p">())</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-471" name="crates/conjure-cp-core/src/ast/matrix.rs-471"></a><span class="w">    </span><span class="p">}</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-472" name="crates/conjure-cp-core/src/ast/matrix.rs-472"></a><span class="p">}</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">485</span>
+<span class="normal">486</span>
+<span class="normal">487</span>
+<span class="normal">488</span>
+<span class="normal">489</span>
+<span class="normal">490</span>
+<span class="normal">491</span>
+<span class="normal">492</span>
+<span class="normal">493</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/matrix.rs-485" name="crates/conjure-cp-core/src/ast/matrix.rs-485"></a><span class="w">        </span><span class="n">Expr</span><span class="p">::</span><span class="n">SafeSlice</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">mat</span><span class="p">,</span><span class="w"> </span><span class="n">idxs</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-486" name="crates/conjure-cp-core/src/ast/matrix.rs-486"></a><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">idxs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idxs</span><span class="p">;</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-487" name="crates/conjure-cp-core/src/ast/matrix.rs-487"></a><span class="w">            </span><span class="o">*</span><span class="n">idxs</span><span class="p">.</span><span class="n">iter_mut</span><span class="p">().</span><span class="n">find</span><span class="p">(</span><span class="o">|</span><span class="n">index</span><span class="o">|</span><span class="w"> </span><span class="n">index</span><span class="p">.</span><span class="n">is_none</span><span class="p">())</span><span class="o">?</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">idx</span><span class="p">.</span><span class="n">into</span><span class="p">());</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-488" name="crates/conjure-cp-core/src/ast/matrix.rs-488"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">idxs</span><span class="p">.</span><span class="n">iter</span><span class="p">().</span><span class="n">any</span><span class="p">(</span><span class="nb">Option</span><span class="p">::</span><span class="n">is_none</span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-489" name="crates/conjure-cp-core/src/ast/matrix.rs-489"></a><span class="hll"><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="n">Expr</span><span class="p">::</span><span class="n">SafeSlice</span><span class="p">(</span><span class="n">Metadata</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span><span class="w"> </span><span class="n">mat</span><span class="p">,</span><span class="w"> </span><span class="n">idxs</span><span class="p">))</span>
+</span><a id="crates/conjure-cp-core/src/ast/matrix.rs-490" name="crates/conjure-cp-core/src/ast/matrix.rs-490"></a><span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-491" name="crates/conjure-cp-core/src/ast/matrix.rs-491"></a><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="n">Expr</span><span class="p">::</span><span class="n">SafeIndex</span><span class="p">(</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-492" name="crates/conjure-cp-core/src/ast/matrix.rs-492"></a><span class="w">                    </span><span class="n">Metadata</span><span class="p">::</span><span class="n">new</span><span class="p">(),</span>
+<a id="crates/conjure-cp-core/src/ast/matrix.rs-493" name="crates/conjure-cp-core/src/ast/matrix.rs-493"></a><span class="w">                    </span><span class="n">mat</span><span class="p">,</span>
+</pre></div></td></tr></table></div>
+
+            </div>
+        </div>
+        <div class="src-snippet">
+            <div class="src-name">crates/conjure-cp-core/src/ast/partial_eval.rs</div>
+            <div class="snippets">
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">249</span>
+<span class="normal">250</span>
+<span class="normal">251</span>
+<span class="normal">252</span>
+<span class="normal">253</span>
+<span class="normal">254</span>
+<span class="normal">255</span>
+<span class="normal">256</span>
+<span class="normal">257</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/partial_eval.rs-249" name="crates/conjure-cp-core/src/ast/partial_eval.rs-249"></a><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="nb">None</span><span class="p">;</span>
+<a id="crates/conjure-cp-core/src/ast/partial_eval.rs-250" name="crates/conjure-cp-core/src/ast/partial_eval.rs-250"></a><span class="w">            </span><span class="p">};</span>
+<a id="crates/conjure-cp-core/src/ast/partial_eval.rs-251" name="crates/conjure-cp-core/src/ast/partial_eval.rs-251"></a><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="n">retained</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">super</span><span class="p">::</span><span class="n">matrix</span><span class="p">::</span><span class="n">retained_domains</span><span class="p">(</span><span class="n">index_domains</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span><span class="w"> </span><span class="n">indices</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+<a id="crates/conjure-cp-core/src/ast/partial_eval.rs-252" name="crates/conjure-cp-core/src/ast/partial_eval.rs-252"></a><span class="w">            </span><span class="k">if</span><span class="w"> </span><span class="n">retained</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/partial_eval.rs-253" name="crates/conjure-cp-core/src/ast/partial_eval.rs-253"></a><span class="hll"><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="n">elem_domain</span><span class="p">.</span><span class="n">clone</span><span class="p">())</span>
+</span><a id="crates/conjure-cp-core/src/ast/partial_eval.rs-254" name="crates/conjure-cp-core/src/ast/partial_eval.rs-254"></a><span class="w">            </span><span class="p">}</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/partial_eval.rs-255" name="crates/conjure-cp-core/src/ast/partial_eval.rs-255"></a><span class="w">                </span><span class="nb">Some</span><span class="p">(</span><span class="n">Moo</span><span class="p">::</span><span class="n">new</span><span class="p">(</span><span class="n">GroundDomain</span><span class="p">::</span><span class="n">Matrix</span><span class="p">(</span>
+<a id="crates/conjure-cp-core/src/ast/partial_eval.rs-256" name="crates/conjure-cp-core/src/ast/partial_eval.rs-256"></a><span class="w">                    </span><span class="n">elem_domain</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span>
+<a id="crates/conjure-cp-core/src/ast/partial_eval.rs-257" name="crates/conjure-cp-core/src/ast/partial_eval.rs-257"></a><span class="w">                    </span><span class="n">retained</span><span class="p">,</span>
+</pre></div></td></tr></table></div>
+
+            </div>
+        </div>
+        <div class="src-snippet">
+            <div class="src-name">crates/conjure-cp-rules/src/types/matrix/components/vertical.rs</div>
+            <div class="snippets">
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">493</span>
+<span class="normal">494</span>
+<span class="normal">495</span>
+<span class="normal">496</span>
+<span class="normal">497</span>
+<span class="normal">498</span>
+<span class="normal">499</span>
+<span class="normal">500</span>
+<span class="normal">501</span>
+<span class="normal">502</span>
+<span class="normal">503</span>
+<span class="normal">504</span>
+<span class="normal">505</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-493" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-493"></a><span class="w">    </span><span class="p">}</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-494" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-494"></a>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-495" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-495"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">view</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">components</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-496" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-496"></a><span class="w">        </span><span class="p">.</span><span class="n">slice_lit</span><span class="p">(</span><span class="o">&amp;</span><span class="n">slices</span><span class="p">)</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-497" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-497"></a><span class="hll"><span class="w">        </span><span class="p">.</span><span class="n">map_err</span><span class="p">(</span><span class="o">|</span><span class="n">_</span><span class="o">|</span><span class="w"> </span><span class="n">RuleNotApplicable</span><span class="p">)</span><span class="o">?</span><span class="p">;</span>
+</span><a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-498" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-498"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">new_indices</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-499" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-499"></a><span class="hll"><span class="w">        </span><span class="kd">let</span><span class="w"> </span><span class="k">mut</span><span class="w"> </span><span class="n">elements</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">components</span><span class="p">.</span><span class="n">view_as_exprs</span><span class="p">(</span><span class="o">&amp;</span><span class="n">view</span><span class="p">);</span>
+</span><a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-500" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-500"></a><span class="hll"><span class="w">        </span><span class="fm">assert_eq!</span><span class="p">(</span><span class="n">elements</span><span class="p">.</span><span class="n">len</span><span class="p">(),</span><span class="w"> </span><span class="mi">1</span><span class="p">);</span>
+</span><a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-501" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-501"></a><span class="hll"><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Reduction</span><span class="p">::</span><span class="n">pure</span><span class="p">(</span><span class="n">elements</span><span class="p">.</span><span class="n">swap_remove</span><span class="p">(</span><span class="mi">0</span><span class="p">)));</span>
+</span><a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-502" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-502"></a><span class="w">    </span><span class="p">}</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-503" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-503"></a>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-504" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-504"></a><span class="w">    </span><span class="c1">// A one-dimensional slice indexed from one is already an ordinary list.</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-505" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-505"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">new_indices</span><span class="p">.</span><span class="n">as_slice</span><span class="p">()</span><span class="w"> </span><span class="o">==</span><span class="w"> </span><span class="p">[</span><span class="nb">None</span><span class="p">]</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">537</span>
+<span class="normal">538</span>
+<span class="normal">539</span>
+<span class="normal">540</span>
+<span class="normal">541</span>
+<span class="normal">542</span>
+<span class="normal">543</span>
+<span class="normal">544</span>
+<span class="normal">545</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-537" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-537"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">new_lhs</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">unflatten_matrix</span><span class="p">(</span><span class="o">&amp;</span><span class="n">permuted_elems</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">permuted_index_domains</span><span class="p">,</span><span class="w"> </span><span class="o">&amp;</span><span class="n">unflatten_strides</span><span class="p">);</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-538" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-538"></a>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-539" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-539"></a><span class="w">    </span><span class="k">if</span><span class="w"> </span><span class="n">idx_positions</span><span class="p">.</span><span class="n">is_empty</span><span class="p">()</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-540" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-540"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Ok</span><span class="p">(</span><span class="n">Reduction</span><span class="p">::</span><span class="n">pure</span><span class="p">(</span><span class="n">new_lhs</span><span class="p">));</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-541" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-541"></a><span class="hll"><span class="w">    </span><span class="p">}</span>
+</span><a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-542" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-542"></a>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-543" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-543"></a><span class="w">    </span><span class="c1">// Now index into it using the remaining expressions</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-544" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-544"></a><span class="w">    </span><span class="kd">let</span><span class="w"> </span><span class="n">index_exprs</span><span class="p">:</span><span class="w"> </span><span class="nb">Vec</span><span class="o">&lt;</span><span class="n">Expression</span><span class="o">&gt;</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">idx_positions</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-545" name="crates/conjure-cp-rules/src/types/matrix/components/vertical.rs-545"></a><span class="w">        </span><span class="p">.</span><span class="n">iter</span><span class="p">()</span>
+</pre></div></td></tr></table></div>
+
+            </div>
+        </div>
+        <div class="src-snippet">
+            <div class="src-name">crates/conjure-cp-rules/src/types/matrix/slice.rs</div>
+            <div class="snippets">
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">30</span>
+<span class="normal">31</span>
+<span class="normal">32</span>
+<span class="normal">33</span>
+<span class="normal">34</span>
+<span class="normal">35</span>
+<span class="normal">36</span>
+<span class="normal">37</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-30" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-30"></a><span class="w">    </span><span class="p">)</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-31" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-31"></a><span class="w">        </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">RuleNotApplicable</span><span class="p">);</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-32" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-32"></a><span class="w">    </span><span class="p">}</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-33" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-33"></a>
+<a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-34" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-34"></a><span class="hll"><span class="w">    </span><span class="n">conjure_cp</span><span class="p">::</span><span class="n">ast</span><span class="p">::</span><span class="n">matrix</span><span class="p">::</span><span class="n">slice_literal</span><span class="p">(</span><span class="n">subject</span><span class="p">.</span><span class="n">as_ref</span><span class="p">(),</span><span class="w"> </span><span class="n">dimensions</span><span class="p">)</span>
+</span><a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-35" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-35"></a><span class="w">        </span><span class="p">.</span><span class="n">map</span><span class="p">(</span><span class="n">RuleEffect</span><span class="p">::</span><span class="n">pure</span><span class="p">)</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-36" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-36"></a><span class="w">        </span><span class="p">.</span><span class="n">ok_or</span><span class="p">(</span><span class="n">RuleNotApplicable</span><span class="p">)</span>
+<a id="crates/conjure-cp-rules/src/types/matrix/slice.rs-37" name="crates/conjure-cp-rules/src/types/matrix/slice.rs-37"></a><span class="p">}</span>
+</pre></div></td></tr></table></div>
+
+            </div>
+        </div>
+    </body>
+</html>
