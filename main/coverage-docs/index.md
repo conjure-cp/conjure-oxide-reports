@@ -1,7 +1,7 @@
 # RustDoc Coverage Report
 
 **conjure-cp:** 2% with examples, 96% documented -- 1/54/56
-**conjure-cp-cli:** 0% with examples, 48% documented -- 0/118/248
+**conjure-cp-cli:** 0% with examples, 49% documented -- 0/122/249
 **conjure-cp-core:** 2% with examples, 53% documented -- 22/611/1160
 **conjure-cp-enum-compatibility-macro:** 33% with examples, 100% documented -- 1/3/3
 **conjure-cp-essence-macros:** 67% with examples, 67% documented -- 2/2/3
@@ -11,7 +11,7 @@
 **conjure-cp-rules:** 3% with examples, 10% documented -- 1/4/40
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
-Commit: [b9e1150a68211b3fd21cc2404fc67644dc03a9aa](https://github.com/conjure-cp/conjure-oxide/commit/b9e1150a68211b3fd21cc2404fc67644dc03a9aa)
+Commit: [9c4d355422f23af7d28873ab0a8d94f1ff341d2c](https://github.com/conjure-cp/conjure-oxide/commit/9c4d355422f23af7d28873ab0a8d94f1ff341d2c)
 
 ## RustDoc coverage for `conjure-cp`
 
@@ -30,14 +30,14 @@ Commit: [b9e1150a68211b3fd21cc2404fc67644dc03a9aa](https://github.com/conjure-cp
 | crates/conjure-cp-cli/src/lib.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
 | crates/conjure-cp-cli/src/utils/misc.rs | ❌ 0% *(0/2)* | ❌ 0% *(0/2)* |
 | crates/conjure-cp-cli/src/utils/mod.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
-| crates/conjure-cp-cli/src/utils/conjure.rs | ❌ 18% *(3/17)* | ❌ 0% *(0/17)* |
+| crates/conjure-cp-cli/src/utils/conjure.rs | ❌ 22% *(4/18)* | ❌ 0% *(0/18)* |
 | crates/conjure-cp-cli/src/main.rs | ❌ 24% *(4/17)* | ❌ 0% *(0/17)* |
 | crates/conjure-cp-cli/src/test_solve.rs | ❌ 33% *(2/6)* | ❌ 0% *(0/6)* |
 | crates/conjure-cp-cli/src/utils/testing.rs | ❌ 33% *(5/15)* | ❌ 0% *(0/15)* |
 | crates/conjure-cp-cli/src/pretty.rs | ❌ 40% *(2/5)* | ❌ 0% *(0/5)* |
 | crates/conjure-cp-cli/src/stats.rs | ❌ 41% *(26/63)* | ❌ 0% *(0/63)* |
-| crates/conjure-cp-cli/src/solve.rs | ❌ 48% *(13/27)* | ❌ 0% *(0/27)* |
 | crates/conjure-cp-cli/src/cli.rs | ❌ 57% *(39/69)* | ❌ 0% *(0/69)* |
+| crates/conjure-cp-cli/src/solve.rs | ❌ 59% *(16/27)* | ❌ 0% *(0/27)* |
 | crates/conjure-cp-cli/src/utils/json.rs | ❌ 67% *(2/3)* | ❌ 0% *(0/3)* |
 | crates/conjure-cp-cli/src/find_conjure.rs | ✅ 100% *(1/1)* | ❌ 0% *(0/1)* |
 | crates/conjure-cp-cli/src/rule_trace_aggregates.rs | ✅ 100% *(2/2)* | ❌ 0% *(0/2)* |
