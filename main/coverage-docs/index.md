@@ -2,7 +2,7 @@
 
 **conjure-cp:** 2% with examples, 96% documented -- 1/54/56
 **conjure-cp-cli:** 0% with examples, 49% documented -- 0/122/249
-**conjure-cp-core:** 2% with examples, 53% documented -- 22/611/1160
+**conjure-cp-core:** 2% with examples, 53% documented -- 22/612/1161
 **conjure-cp-enum-compatibility-macro:** 33% with examples, 100% documented -- 1/3/3
 **conjure-cp-essence-macros:** 67% with examples, 67% documented -- 2/2/3
 **conjure-cp-essence-parser:** 0% with examples, 15% documented -- 0/30/194
@@ -11,7 +11,7 @@
 **conjure-cp-rules:** 3% with examples, 10% documented -- 1/4/40
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
-Commit: [9b37e630982dc367c9cbe398bcd7c1434a4bb301](https://github.com/conjure-cp/conjure-oxide/commit/9b37e630982dc367c9cbe398bcd7c1434a4bb301)
+Commit: [8622dc1e7d57a3ed690e3189fa7f5d3d37834182](https://github.com/conjure-cp/conjure-oxide/commit/8622dc1e7d57a3ed690e3189fa7f5d3d37834182)
 
 ## RustDoc coverage for `conjure-cp`
 
@@ -95,12 +95,12 @@ Commit: [9b37e630982dc367c9cbe398bcd7c1434a4bb301](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/rule_engine/resolve_rules.rs | ❌ 57% *(4/7)* | ❌ 0% *(0/7)* |
 | crates/conjure-cp-core/src/rule_engine/rule.rs | ❌ 58% *(18/31)* | ❌ 3% *(1/31)* |
 | crates/conjure-cp-core/src/solver/states.rs | ❌ 64% *(7/11)* | ❌ 0% *(0/11)* |
-| crates/conjure-cp-core/src/ast/definedness.rs | ❌ 67% *(4/6)* | ❌ 0% *(0/6)* |
 | crates/conjure-cp-core/src/ast/partial_eval.rs | ❌ 67% *(2/3)* | ❌ 0% *(0/3)* |
 | crates/conjure-cp-core/src/ast/variables.rs | ❌ 67% *(2/3)* | ❌ 0% *(0/3)* |
 | crates/conjure-cp-core/src/collections.rs | ❌ 67% *(8/12)* | ❌ 0% *(0/12)* |
 | crates/conjure-cp-core/src/instantiate.rs | ❌ 67% *(2/3)* | ❌ 0% *(0/3)* |
 | crates/conjure-cp-core/src/solver/model_modifier.rs | ❌ 70% *(7/10)* | ❌ 0% *(0/10)* |
+| crates/conjure-cp-core/src/ast/definedness.rs | ❌ 71% *(5/7)* | ❌ 0% *(0/7)* |
 | crates/conjure-cp-core/src/ast/domains/unresolved.rs | ❌ 74% *(14/19)* | ❌ 0% *(0/19)* |
 | crates/conjure-cp-core/src/lib.rs | ❌ 75% *(3/4)* | ❌ 50% *(2/4)* |
 | crates/conjure-cp-core/src/rule_engine/mod.rs | ❌ 75% *(6/8)* | ❌ 63% *(5/8)* |
