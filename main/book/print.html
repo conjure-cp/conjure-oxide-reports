@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-8d801ec5.js";
+            window.path_to_searchindex_js = "searchindex-250b4643.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6d1c97b0.js"></script>
@@ -5006,15 +5006,19 @@ $                                       &gt; there is a minPartSize of 2, and on
 </code></pre>
 <h2 id="operators-3"><a class="header" href="#operators-3">Operators</a></h2>
 <ul>
-<li><code>apart</code>: test if a list of elements are not all contained in one part of the partition</li>
+<li><code>apart(S, P)</code> holds when every element of <code>S</code> belongs to <code>P</code> and no single part contains all of <code>S</code>.</li>
 <li><code>participants</code>: union of all parts of a partition</li>
 <li><code>party</code>: part of partition that contains specified element</li>
 <li><code>parts</code>: partition to its set of parts</li>
-<li><code>together</code>: test if a list of elements are all in the same part of the partition</li>
+<li><code>together(S, P)</code> holds when some part of <code>P</code> contains all of <code>S</code>.</li>
 </ul>
-<blockquote>
-<p>As of writing (26/04/2026): none of these Operators are implemented in conjure-oxide, partitions cannot be parsed using the native parser, and there is no support for rewriting or solving with partitions.</p>
-</blockquote>
+<p>For <code>P = partition({1,2},{3})</code>, <code>apart({1,2,3}, P)</code> is true even though <code>1</code> and <code>2</code> share a part.
+Both predicates are false for <code>{1,4}</code> because <code>4</code> is outside the partition.</p>
+<p>The occurrence representation stores a part number for each participant in <code>whichPart</code>.
+The packed representation encodes the part numbers as zero-based digits of one integer. For a constant
+selection such as <code>{1,2,3}</code>, both can check that the part numbers of <code>2</code> and <code>3</code> equal
+the part number of <code>1</code>. For a decision set, they check whether one part number agrees
+with every selected participant. Neither check needs to construct <code>parts(P)</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="variants"><a class="header" href="#variants">Variants</a></h1>
 <h2 id="what-are-variants"><a class="header" href="#what-are-variants">What Are Variants</a></h2>
