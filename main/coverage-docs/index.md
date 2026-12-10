@@ -2,7 +2,7 @@
 
 **conjure-cp:** 2% with examples, 96% documented -- 1/54/56
 **conjure-cp-cli:** 0% with examples, 49% documented -- 0/122/249
-**conjure-cp-core:** 2% with examples, 53% documented -- 22/612/1161
+**conjure-cp-core:** 2% with examples, 53% documented -- 22/613/1162
 **conjure-cp-enum-compatibility-macro:** 33% with examples, 100% documented -- 1/3/3
 **conjure-cp-essence-macros:** 67% with examples, 67% documented -- 2/2/3
 **conjure-cp-essence-parser:** 0% with examples, 15% documented -- 0/30/194
@@ -11,7 +11,7 @@
 **conjure-cp-rules:** 3% with examples, 10% documented -- 1/4/40
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
-Commit: [96363f0253dc88a0c047e9c5fba59ce3d0095a2a](https://github.com/conjure-cp/conjure-oxide/commit/96363f0253dc88a0c047e9c5fba59ce3d0095a2a)
+Commit: [43fe3f189496997fabcb93f6d7f361bbaf82d9b8](https://github.com/conjure-cp/conjure-oxide/commit/43fe3f189496997fabcb93f6d7f361bbaf82d9b8)
 
 ## RustDoc coverage for `conjure-cp`
 
@@ -82,11 +82,11 @@ Commit: [96363f0253dc88a0c047e9c5fba59ce3d0095a2a](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/representation/types.rs | ❌ 34% *(14/41)* | ❌ 0% *(0/41)* |
 | crates/conjure-cp-core/src/solver/mod.rs | ❌ 35% *(15/43)* | ❌ 0% *(0/43)* |
 | crates/conjure-cp-core/src/settings.rs | ❌ 39% *(33/84)* | ❌ 0% *(0/84)* |
-| crates/conjure-cp-core/src/ast/eval.rs | ❌ 42% *(8/19)* | ❌ 0% *(0/19)* |
 | crates/conjure-cp-core/src/ast/model.rs | ❌ 43% *(3/7)* | ❌ 0% *(0/7)* |
 | crates/conjure-cp-core/src/ast/sat_encoding.rs | ❌ 43% *(3/7)* | ❌ 0% *(0/7)* |
 | crates/conjure-cp-core/src/bug.rs | ❌ 43% *(3/7)* | ❌ 14% *(1/7)* |
 | crates/conjure-cp-core/src/stats/solver_stats.rs | ❌ 44% *(4/9)* | ❌ 0% *(0/9)* |
+| crates/conjure-cp-core/src/ast/eval.rs | ❌ 45% *(9/20)* | ❌ 0% *(0/20)* |
 | crates/conjure-cp-core/src/ast/ac_operators.rs | ❌ 46% *(6/13)* | ❌ 8% *(1/13)* |
 | crates/conjure-cp-core/src/ast/sat_decision.rs | ❌ 46% *(61/134)* | ❌ 0% *(0/134)* |
 | crates/conjure-cp-core/src/ast/symbol_table.rs | ❌ 50% *(1/2)* | ❌ 0% *(0/2)* |
