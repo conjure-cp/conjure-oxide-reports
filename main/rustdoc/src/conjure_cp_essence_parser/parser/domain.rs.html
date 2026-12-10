@@ -236,7 +236,7 @@
 <a href=#236 id=236 data-nosnippet>236</a>    int_domain: Node,
 <a href=#237 id=237 data-nosnippet>237</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;DomainPtr&gt;, FatalParseError&gt; {
 <a href=#238 id=238 data-nosnippet>238</a>    <span class="kw">let </span>representation = representation_field(ctx, int_domain);
-<a href=#239 id=239 data-nosnippet>239</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(domain) = parse_int_domain_ranges(ctx, int_domain, representation.is_some())<span class="question-mark">? </span><span class="kw">else </span>{
+<a href=#239 id=239 data-nosnippet>239</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(domain) = parse_int_domain_ranges(ctx, int_domain)<span class="question-mark">? </span><span class="kw">else </span>{
 <a href=#240 id=240 data-nosnippet>240</a>        <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="prelude-val">None</span>);
 <a href=#241 id=241 data-nosnippet>241</a>    };
 <a href=#242 id=242 data-nosnippet>242</a>    <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(<span class="kw">match </span>representation {
@@ -245,17 +245,17 @@
 <a href=#245 id=245 data-nosnippet>245</a>    }))
 <a href=#246 id=246 data-nosnippet>246</a>}
 <a href=#247 id=247 data-nosnippet>247</a>
-<a href=#248 id=248 data-nosnippet>248</a><span class="kw">fn </span>parse_int_domain_ranges(
-<a href=#249 id=249 data-nosnippet>249</a>    ctx: <span class="kw-2">&amp;mut </span>ParseContext,
-<a href=#250 id=250 data-nosnippet>250</a>    int_domain: Node,
-<a href=#251 id=251 data-nosnippet>251</a>    has_representation: bool,
+<a href=#248 id=248 data-nosnippet>248</a><span class="doccomment">/// Bare `int` is unbounded. An empty list of ranges denotes the empty domain.
+<a href=#249 id=249 data-nosnippet>249</a></span><span class="kw">fn </span>parse_int_domain_ranges(
+<a href=#250 id=250 data-nosnippet>250</a>    ctx: <span class="kw-2">&amp;mut </span>ParseContext,
+<a href=#251 id=251 data-nosnippet>251</a>    int_domain: Node,
 <a href=#252 id=252 data-nosnippet>252</a>) -&gt; <span class="prelude-ty">Result</span>&lt;<span class="prelude-ty">Option</span>&lt;DomainPtr&gt;, FatalParseError&gt; {
 <a href=#253 id=253 data-nosnippet>253</a>    <span class="kw">let </span>int_keyword_node = <span class="macro">child!</span>(int_domain, <span class="number">0</span>, <span class="string">"int"</span>);
 <a href=#254 id=254 data-nosnippet>254</a>
 <a href=#255 id=255 data-nosnippet>255</a>    <span class="kw">let </span><span class="prelude-val">Some</span>(range_list) = int_domain.child_by_field_name(<span class="string">"ranges"</span>) <span class="kw">else </span>{
 <a href=#256 id=256 data-nosnippet>256</a>        ctx.add_span_and_doc_hover(<span class="kw-2">&amp;</span>int_keyword_node, <span class="string">"L_int"</span>, SymbolKind::Domain, <span class="prelude-val">None</span>, <span class="prelude-val">None</span>);
 <a href=#257 id=257 data-nosnippet>257</a>        <span class="kw">let </span>int_text = ctx.source_code[int_domain.start_byte()..int_domain.end_byte()].trim();
-<a href=#258 id=258 data-nosnippet>258</a>        <span class="kw">return if </span>int_text == <span class="string">"int" </span>|| has_representation {
+<a href=#258 id=258 data-nosnippet>258</a>        <span class="kw">return if </span>int_text == <span class="string">"int" </span>{
 <a href=#259 id=259 data-nosnippet>259</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(Domain::int_ground(<span class="macro">vec!</span>[Range::Unbounded])))
 <a href=#260 id=260 data-nosnippet>260</a>        } <span class="kw">else </span>{
 <a href=#261 id=261 data-nosnippet>261</a>            <span class="prelude-val">Ok</span>(<span class="prelude-val">Some</span>(Domain::int_ground(<span class="macro">vec!</span>[])))
