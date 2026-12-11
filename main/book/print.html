@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-250b4643.js";
+            window.path_to_searchindex_js = "searchindex-55c3ae0d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-6d1c97b0.js"></script>
@@ -587,6 +587,7 @@ tracker</a>.</p>
 <h3 id="rust-code"><a class="header" href="#rust-code">Rust Code</a></h3>
 <ul>
 <li>Document all top-level public functions, structs, enums, and type aliases with brief rustdocs.</li>
+<li>For each new rewrite rule, include a pseudo-Essence <code>input ~~&gt; output</code> example in its rustdoc and state any conditions needed for the rewrite.</li>
 <li>Document public fields and enum variants when their meaning is not completely obvious.</li>
 <li>Do not clone a value just to ask it a question. Prefer borrowed views and iterators for checks
 such as lengths, predicates, lookups, and traversal; clone only data that must escape.</li>
@@ -5383,6 +5384,15 @@ fn {test_name}() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {{
 <li>Run <code>tools/coverage.sh</code>, and open <code>target/debug/coverage/index.html</code> in a browser</li>
 </ul>
 <p>The second option (the coverage script) gives a much more verbose breakdown for <em>which</em> areas of the repo are starved of testing, breaking down to each and every line.</p>
+<h3 id="branch-coverage"><a class="header" href="#branch-coverage">Branch Coverage</a></h3>
+<p>Install <code>cargo-llvm-cov</code> with <code>cargo install cargo-llvm-cov --locked</code> and
+install the matching LLVM tools with <code>rustup component add llvm-tools-preview --toolchain nightly</code>.
+Run <code>./tools/coverage.sh --branch</code> and open <code>target/branch-coverage/html/index.html</code>.
+The HTML report shows execution counts for each branch outcome.
+Use <code>target/branch-coverage/lcov.info</code> for editors that support LCOV.
+The Code Coverage workflow publishes the same reports and includes the branch
+coverage percentage in its pull request comment. The changed-line report is
+available alongside the branch report when <code>diff-cover</code> is installed.</p>
 <h2 id="how-to-improve"><a class="header" href="#how-to-improve">How to Improve</a></h2>
 <p>There are numerous way of improving our current code coverage. Below are some some considerations.</p>
 <h3 id="test-as-you-go"><a class="header" href="#test-as-you-go">Test-as-you-go</a></h3>
