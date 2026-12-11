@@ -5,13 +5,13 @@
 **conjure-cp-core:** 2% with examples, 53% documented -- 22/613/1162
 **conjure-cp-enum-compatibility-macro:** 33% with examples, 100% documented -- 1/3/3
 **conjure-cp-essence-macros:** 67% with examples, 67% documented -- 2/2/3
-**conjure-cp-essence-parser:** 0% with examples, 15% documented -- 0/30/194
+**conjure-cp-essence-parser:** 0% with examples, 16% documented -- 0/31/194
 **conjure-cp-lsp:** 0% with examples, 0% documented -- 0/0/29
 **conjure-cp-rule-macros:** 25% with examples, 50% documented -- 1/2/4
 **conjure-cp-rules:** 3% with examples, 10% documented -- 1/4/40
 **tree-sitter-essence:** 33% with examples, 100% documented -- 1/3/3
 
-Commit: [973ee8ed8e07377a6626f077ca2186770df212c5](https://github.com/conjure-cp/conjure-oxide/commit/973ee8ed8e07377a6626f077ca2186770df212c5)
+Commit: [2eb233e33e9979d22eb289ce830ce2c7cf23a90a](https://github.com/conjure-cp/conjure-oxide/commit/2eb233e33e9979d22eb289ce830ce2c7cf23a90a)
 
 ## RustDoc coverage for `conjure-cp`
 
@@ -154,7 +154,6 @@ Commit: [973ee8ed8e07377a6626f077ca2186770df212c5](https://github.com/conjure-cp
 | crates/conjure-cp-essence-parser/src/diagnostics/semantic_tokens.rs | ❌ 0% *(0/18)* | ❌ 0% *(0/18)* |
 | crates/conjure-cp-essence-parser/src/diagnostics/source_map.rs | ❌ 0% *(0/21)* | ❌ 0% *(0/21)* |
 | crates/conjure-cp-essence-parser/src/lib.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
-| crates/conjure-cp-essence-parser/src/parser/expression.rs | ❌ 0% *(0/4)* | ❌ 0% *(0/4)* |
 | crates/conjure-cp-essence-parser/src/parser/keyword_checks.rs | ❌ 0% *(0/2)* | ❌ 0% *(0/2)* |
 | crates/conjure-cp-essence-parser/src/parser/mod.rs | ❌ 0% *(0/1)* | ❌ 0% *(0/1)* |
 | crates/conjure-cp-essence-parser/src/parser/parse_exprs.rs | ❌ 0% *(0/3)* | ❌ 0% *(0/3)* |
@@ -163,6 +162,7 @@ Commit: [973ee8ed8e07377a6626f077ca2186770df212c5](https://github.com/conjure-cp
 | crates/conjure-cp-essence-parser/src/errors.rs | ❌ 20% *(6/30)* | ❌ 0% *(0/30)* |
 | crates/conjure-cp-essence-parser/src/parser/parse_model.rs | ❌ 20% *(1/5)* | ❌ 0% *(0/5)* |
 | crates/conjure-cp-essence-parser/src/diagnostics/error_detection/collect_errors.rs | ❌ 25% *(1/4)* | ❌ 0% *(0/4)* |
+| crates/conjure-cp-essence-parser/src/parser/expression.rs | ❌ 25% *(1/4)* | ❌ 0% *(0/4)* |
 | crates/conjure-cp-essence-parser/src/parser/util.rs | ❌ 31% *(12/39)* | ❌ 0% *(0/39)* |
 | crates/conjure-cp-essence-parser/src/parser/domain.rs | ❌ 33% *(1/3)* | ❌ 0% *(0/3)* |
 | crates/conjure-cp-essence-parser/src/parser/traversal.rs | ❌ 33% *(2/6)* | ❌ 0% *(0/6)* |
