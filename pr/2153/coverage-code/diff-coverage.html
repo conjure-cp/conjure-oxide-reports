@@ -89,11 +89,11 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
     </head>
     <body>
         <h1>Diff Coverage</h1>
-        <p>Diff: 72fb8dab24f868599df696f55aac9e8ddaa60f26...HEAD, staged and unstaged changes</p>
+        <p>Diff: 08253a68681048d818626c17425cda853176ea4a...HEAD, staged and unstaged changes</p>
         <ul>
-            <li><b>Total</b>: 46 lines</li>
-            <li><b>Missing</b>: 3 lines</li>
-            <li><b>Coverage</b>: 93%</li>
+            <li><b>Total</b>: 51 lines</li>
+            <li><b>Missing</b>: 6 lines</li>
+            <li><b>Coverage</b>: 88%</li>
         </ul>
         <table border="1">
             <tr>
@@ -109,7 +109,22 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
             <tr>
                 <td>crates/conjure-cp-cli/src/solve.rs</td>
                 <td>0.0%</td>
-                <td>249,259-260</td>
+                <td>249,259</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-core/src/ast/eval.rs</td>
+                <td>100%</td>
+                <td>&nbsp;</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-core/src/ast/expressions.rs</td>
+                <td>0.0%</td>
+                <td>1125,2264,2639</td>
+            </tr>
+            <tr>
+                <td>crates/conjure-cp-core/src/ast/partial_eval.rs</td>
+                <td>100%</td>
+                <td>&nbsp;</td>
             </tr>
             <tr>
                 <td>crates/conjure-cp-core/src/settings.rs</td>
@@ -122,9 +137,9 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
                 <td>&nbsp;</td>
             </tr>
             <tr>
-                <td>crates/conjure-cp-core/src/solver/adaptors/minion/parse_model.rs</td>
-                <td>100%</td>
-                <td>&nbsp;</td>
+                <td>crates/conjure-cp-rules/src/backends/minion/mod.rs</td>
+                <td>95.2%</td>
+                <td>1415</td>
             </tr>
             <tr>
                 <td>crates/conjure-cp/src/pipeline.rs</td>
@@ -167,17 +182,101 @@ span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 
 <span class="normal">260</span>
 <span class="normal">261</span>
 <span class="normal">262</span>
-<span class="normal">263</span>
-<span class="normal">264</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-cli/src/solve.rs-255" name="crates/conjure-cp-cli/src/solve.rs-255"></a><span class="w">            </span><span class="n">seed</span><span class="p">:</span><span class="w"> </span><span class="nc">config</span><span class="p">.</span><span class="n">seed</span><span class="p">,</span>
+<span class="normal">263</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-cli/src/solve.rs-255" name="crates/conjure-cp-cli/src/solve.rs-255"></a><span class="w">            </span><span class="n">seed</span><span class="p">:</span><span class="w"> </span><span class="nc">config</span><span class="p">.</span><span class="n">seed</span><span class="p">,</span>
 <a id="crates/conjure-cp-cli/src/solve.rs-256" name="crates/conjure-cp-cli/src/solve.rs-256"></a><span class="w">            </span><span class="n">solver_seed</span><span class="p">:</span><span class="w"> </span><span class="nc">config</span><span class="p">.</span><span class="n">solver_seed</span><span class="p">,</span>
 <a id="crates/conjure-cp-cli/src/solve.rs-257" name="crates/conjure-cp-cli/src/solve.rs-257"></a><span class="w">            </span><span class="n">solver</span><span class="p">:</span><span class="w"> </span><span class="nc">config</span><span class="p">.</span><span class="n">solver</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span>
 <a id="crates/conjure-cp-cli/src/solve.rs-258" name="crates/conjure-cp-cli/src/solve.rs-258"></a><span class="w">            </span><span class="n">minion_discrete_threshold</span><span class="p">:</span><span class="w"> </span><span class="nc">global_args</span><span class="p">.</span><span class="n">minion_discrete_threshold</span><span class="p">,</span>
-<a id="crates/conjure-cp-cli/src/solve.rs-259" name="crates/conjure-cp-cli/src/solve.rs-259"></a><span class="hll"><span class="w">            </span><span class="n">minion_gcc</span><span class="p">:</span><span class="w"> </span><span class="nc">is_minion</span><span class="p">.</span><span class="n">then_some</span><span class="p">(</span><span class="n">global_args</span><span class="p">.</span><span class="n">minion_gcc</span><span class="p">),</span>
-</span><a id="crates/conjure-cp-cli/src/solve.rs-260" name="crates/conjure-cp-cli/src/solve.rs-260"></a><span class="hll"><span class="w">            </span><span class="n">minion_preprocessing_level</span><span class="p">:</span><span class="w"> </span><span class="nc">is_minion</span><span class="p">.</span><span class="n">then_some</span><span class="p">(</span><span class="n">global_args</span><span class="p">.</span><span class="n">minion_preprocessing_level</span><span class="p">),</span>
-</span><a id="crates/conjure-cp-cli/src/solve.rs-261" name="crates/conjure-cp-cli/src/solve.rs-261"></a>
-<a id="crates/conjure-cp-cli/src/solve.rs-262" name="crates/conjure-cp-cli/src/solve.rs-262"></a><span class="w">            </span><span class="n">case_name</span><span class="p">,</span>
-<a id="crates/conjure-cp-cli/src/solve.rs-263" name="crates/conjure-cp-cli/src/solve.rs-263"></a><span class="w">            </span><span class="n">model_index</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
-<a id="crates/conjure-cp-cli/src/solve.rs-264" name="crates/conjure-cp-cli/src/solve.rs-264"></a><span class="w">            </span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ok&quot;</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
+<a id="crates/conjure-cp-cli/src/solve.rs-259" name="crates/conjure-cp-cli/src/solve.rs-259"></a><span class="hll"><span class="w">            </span><span class="n">minion_preprocessing_level</span><span class="p">:</span><span class="w"> </span><span class="nc">is_minion</span><span class="p">.</span><span class="n">then_some</span><span class="p">(</span><span class="n">global_args</span><span class="p">.</span><span class="n">minion_preprocessing_level</span><span class="p">),</span>
+</span><a id="crates/conjure-cp-cli/src/solve.rs-260" name="crates/conjure-cp-cli/src/solve.rs-260"></a>
+<a id="crates/conjure-cp-cli/src/solve.rs-261" name="crates/conjure-cp-cli/src/solve.rs-261"></a><span class="w">            </span><span class="n">case_name</span><span class="p">,</span>
+<a id="crates/conjure-cp-cli/src/solve.rs-262" name="crates/conjure-cp-cli/src/solve.rs-262"></a><span class="w">            </span><span class="n">model_index</span><span class="p">:</span><span class="w"> </span><span class="mi">0</span><span class="p">,</span>
+<a id="crates/conjure-cp-cli/src/solve.rs-263" name="crates/conjure-cp-cli/src/solve.rs-263"></a><span class="w">            </span><span class="n">status</span><span class="p">:</span><span class="w"> </span><span class="s">&quot;ok&quot;</span><span class="p">.</span><span class="n">to_owned</span><span class="p">(),</span>
+</pre></div></td></tr></table></div>
+
+            </div>
+        </div>
+        <div class="src-snippet">
+            <div class="src-name">crates/conjure-cp-core/src/ast/expressions.rs</div>
+            <div class="snippets">
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">1121</span>
+<span class="normal">1122</span>
+<span class="normal">1123</span>
+<span class="normal">1124</span>
+<span class="normal">1125</span>
+<span class="normal">1126</span>
+<span class="normal">1127</span>
+<span class="normal">1128</span>
+<span class="normal">1129</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/expressions.rs-1121" name="crates/conjure-cp-core/src/ast/expressions.rs-1121"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">AtLeast</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="kt">bool</span><span class="p">()),</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-1122" name="crates/conjure-cp-core/src/ast/expressions.rs-1122"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">AtMost</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="kt">bool</span><span class="p">()),</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-1123" name="crates/conjure-cp-core/src/ast/expressions.rs-1123"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">Gcc</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-1124" name="crates/conjure-cp-core/src/ast/expressions.rs-1124"></a><span class="w">            </span><span class="o">|</span><span class="w"> </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionGcc</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-1125" name="crates/conjure-cp-core/src/ast/expressions.rs-1125"></a><span class="hll"><span class="w">            </span><span class="o">|</span><span class="w"> </span><span class="n">Expression</span><span class="p">::</span><span class="n">GccWeak</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="kt">bool</span><span class="p">()),</span>
+</span><a id="crates/conjure-cp-core/src/ast/expressions.rs-1126" name="crates/conjure-cp-core/src/ast/expressions.rs-1126"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">FlatWatchedLiteral</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="kt">bool</span><span class="p">()),</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-1127" name="crates/conjure-cp-core/src/ast/expressions.rs-1127"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionReify</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="kt">bool</span><span class="p">()),</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-1128" name="crates/conjure-cp-core/src/ast/expressions.rs-1128"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionReifyImply</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="kt">bool</span><span class="p">()),</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-1129" name="crates/conjure-cp-core/src/ast/expressions.rs-1129"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionWInIntervalSet</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">Domain</span><span class="p">::</span><span class="kt">bool</span><span class="p">()),</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">2260</span>
+<span class="normal">2261</span>
+<span class="normal">2262</span>
+<span class="normal">2263</span>
+<span class="normal">2264</span>
+<span class="normal">2265</span>
+<span class="normal">2266</span>
+<span class="normal">2267</span>
+<span class="normal">2268</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/expressions.rs-2260" name="crates/conjure-cp-core/src/ast/expressions.rs-2260"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">Gcc</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">vars</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2261" name="crates/conjure-cp-core/src/ast/expressions.rs-2261"></a><span class="w">                </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;globalCardinality({vars}, {values}, {counts})&quot;</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2262" name="crates/conjure-cp-core/src/ast/expressions.rs-2262"></a><span class="w">            </span><span class="p">}</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2263" name="crates/conjure-cp-core/src/ast/expressions.rs-2263"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionGcc</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">vars</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2264" name="crates/conjure-cp-core/src/ast/expressions.rs-2264"></a><span class="hll"><span class="w">                </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;gcc({vars}, {values}, {counts})&quot;</span><span class="p">)</span>
+</span><a id="crates/conjure-cp-core/src/ast/expressions.rs-2265" name="crates/conjure-cp-core/src/ast/expressions.rs-2265"></a><span class="w">            </span><span class="p">}</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2266" name="crates/conjure-cp-core/src/ast/expressions.rs-2266"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">GccWeak</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">vars</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2267" name="crates/conjure-cp-core/src/ast/expressions.rs-2267"></a><span class="w">                </span><span class="fm">write!</span><span class="p">(</span><span class="n">f</span><span class="p">,</span><span class="w"> </span><span class="s">&quot;gccweak({vars}, {values}, {counts})&quot;</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2268" name="crates/conjure-cp-core/src/ast/expressions.rs-2268"></a><span class="w">            </span><span class="p">}</span>
+</pre></div></td></tr></table></div>
+
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">2635</span>
+<span class="normal">2636</span>
+<span class="normal">2637</span>
+<span class="normal">2638</span>
+<span class="normal">2639</span>
+<span class="normal">2640</span>
+<span class="normal">2641</span>
+<span class="normal">2642</span>
+<span class="normal">2643</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-core/src/ast/expressions.rs-2635" name="crates/conjure-cp-core/src/ast/expressions.rs-2635"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">AtLeast</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ReturnType</span><span class="p">::</span><span class="n">Bool</span><span class="p">,</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2636" name="crates/conjure-cp-core/src/ast/expressions.rs-2636"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">AtMost</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ReturnType</span><span class="p">::</span><span class="n">Bool</span><span class="p">,</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2637" name="crates/conjure-cp-core/src/ast/expressions.rs-2637"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">Gcc</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2638" name="crates/conjure-cp-core/src/ast/expressions.rs-2638"></a><span class="w">            </span><span class="o">|</span><span class="w"> </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionGcc</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2639" name="crates/conjure-cp-core/src/ast/expressions.rs-2639"></a><span class="hll"><span class="w">            </span><span class="o">|</span><span class="w"> </span><span class="n">Expression</span><span class="p">::</span><span class="n">GccWeak</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ReturnType</span><span class="p">::</span><span class="n">Bool</span><span class="p">,</span>
+</span><a id="crates/conjure-cp-core/src/ast/expressions.rs-2640" name="crates/conjure-cp-core/src/ast/expressions.rs-2640"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">Bubble</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">inner</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">inner</span><span class="p">.</span><span class="n">return_type</span><span class="p">(),</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2641" name="crates/conjure-cp-core/src/ast/expressions.rs-2641"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">FlatWatchedLiteral</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ReturnType</span><span class="p">::</span><span class="n">Bool</span><span class="p">,</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2642" name="crates/conjure-cp-core/src/ast/expressions.rs-2642"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionReify</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ReturnType</span><span class="p">::</span><span class="n">Bool</span><span class="p">,</span>
+<a id="crates/conjure-cp-core/src/ast/expressions.rs-2643" name="crates/conjure-cp-core/src/ast/expressions.rs-2643"></a><span class="w">            </span><span class="n">Expression</span><span class="p">::</span><span class="n">MinionReifyImply</span><span class="p">(</span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">,</span><span class="w"> </span><span class="n">_</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="n">ReturnType</span><span class="p">::</span><span class="n">Bool</span><span class="p">,</span>
+</pre></div></td></tr></table></div>
+
+            </div>
+        </div>
+        <div class="src-snippet">
+            <div class="src-name">crates/conjure-cp-rules/src/backends/minion/mod.rs</div>
+            <div class="snippets">
+            <div class="snippet"><table class="snippettable"><tr><td class="linenos"><div class="linenodiv"><pre><span class="normal">1411</span>
+<span class="normal">1412</span>
+<span class="normal">1413</span>
+<span class="normal">1414</span>
+<span class="normal">1415</span>
+<span class="normal">1416</span>
+<span class="normal">1417</span>
+<span class="normal">1418</span>
+<span class="normal">1419</span></pre></div></td><td class="code"><div><pre><span></span><a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1411" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1411"></a><span class="w">        </span><span class="n">Expr</span><span class="p">::</span><span class="n">MinionGcc</span><span class="p">(</span><span class="n">meta</span><span class="p">,</span><span class="w"> </span><span class="n">vars</span><span class="p">,</span><span class="w"> </span><span class="n">values</span><span class="p">,</span><span class="w"> </span><span class="n">counts</span><span class="p">)</span><span class="w"> </span><span class="o">=&gt;</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1412" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1412"></a><span class="w">            </span><span class="kd">let</span><span class="w"> </span><span class="nb">Some</span><span class="p">(</span><span class="n">vars</span><span class="p">)</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">unwrap_flatten_operand</span><span class="p">(</span><span class="n">vars</span><span class="p">)</span><span class="w"> </span><span class="k">else</span><span class="w"> </span><span class="p">{</span>
+<a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1413" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1413"></a><span class="w">                </span><span class="k">return</span><span class="w"> </span><span class="nb">Err</span><span class="p">(</span><span class="n">RuleNotApplicable</span><span class="p">);</span>
+<a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1414" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1414"></a><span class="w">            </span><span class="p">};</span>
+<a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1415" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1415"></a><span class="hll"><span class="w">            </span><span class="nb">Ok</span><span class="p">(</span><span class="n">RuleEffect</span><span class="p">::</span><span class="n">pure</span><span class="p">(</span><span class="n">Expr</span><span class="p">::</span><span class="n">MinionGcc</span><span class="p">(</span>
+</span><a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1416" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1416"></a><span class="w">                </span><span class="n">meta</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span>
+<a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1417" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1417"></a><span class="w">                </span><span class="n">vars</span><span class="p">,</span>
+<a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1418" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1418"></a><span class="w">                </span><span class="n">values</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span>
+<a id="crates/conjure-cp-rules/src/backends/minion/mod.rs-1419" name="crates/conjure-cp-rules/src/backends/minion/mod.rs-1419"></a><span class="w">                </span><span class="n">counts</span><span class="p">.</span><span class="n">clone</span><span class="p">(),</span>
 </pre></div></td></tr></table></div>
 
             </div>
