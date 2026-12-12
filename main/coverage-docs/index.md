@@ -1,10 +1,10 @@
 # RustDoc Coverage Report
 
-Commit: [08253a68681048d818626c17425cda853176ea4a](https://github.com/conjure-cp/conjure-oxide/commit/08253a68681048d818626c17425cda853176ea4a)
+Commit: [8cb5714e9e673d23f8957cbf9c3979cbfa5d63e0](https://github.com/conjure-cp/conjure-oxide/commit/8cb5714e9e673d23f8957cbf9c3979cbfa5d63e0)
 
-**conjure-cp:** 96% documented -- 54/56
-**conjure-cp-cli:** 49% documented -- 122/249
-**conjure-cp-core:** 53% documented -- 616/1165
+**conjure-cp:** 96% documented -- 55/57
+**conjure-cp-cli:** 50% documented -- 125/252
+**conjure-cp-core:** 53% documented -- 623/1172
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
 **conjure-cp-essence-parser:** 16% documented -- 32/194
@@ -20,7 +20,7 @@ Commit: [08253a68681048d818626c17425cda853176ea4a](https://github.com/conjure-cp
 | crates/conjure-cp/src/defaults.rs     | ❌ 0% *(0/2)*       |
 | crates/conjure-cp/src/find_conjure.rs | ✅ 100% *(2/2)*     |
 | crates/conjure-cp/src/lib.rs          | ✅ 100% *(2/2)*     |
-| crates/conjure-cp/src/pipeline.rs     | ✅ 100% *(38/38)*   |
+| crates/conjure-cp/src/pipeline.rs     | ✅ 100% *(39/39)*   |
 | crates/conjure-cp/src/solutions.rs    | ✅ 100% *(12/12)*   |
 
 ## RustDoc coverage for `conjure-cp-cli`
@@ -35,8 +35,8 @@ Commit: [08253a68681048d818626c17425cda853176ea4a](https://github.com/conjure-cp
 | crates/conjure-cp-cli/src/test_solve.rs            | ❌ 33% *(2/6)*      |
 | crates/conjure-cp-cli/src/utils/testing.rs         | ❌ 33% *(5/15)*     |
 | crates/conjure-cp-cli/src/pretty.rs                | ❌ 40% *(2/5)*      |
-| crates/conjure-cp-cli/src/stats.rs                 | ❌ 41% *(26/63)*    |
-| crates/conjure-cp-cli/src/cli.rs                   | ❌ 57% *(39/69)*    |
+| crates/conjure-cp-cli/src/stats.rs                 | ❌ 43% *(28/65)*    |
+| crates/conjure-cp-cli/src/cli.rs                   | ❌ 57% *(40/70)*    |
 | crates/conjure-cp-cli/src/solve.rs                 | ❌ 59% *(16/27)*    |
 | crates/conjure-cp-cli/src/utils/json.rs            | ❌ 67% *(2/3)*      |
 | crates/conjure-cp-cli/src/find_conjure.rs          | ✅ 100% *(1/1)*     |
@@ -81,10 +81,10 @@ Commit: [08253a68681048d818626c17425cda853176ea4a](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 34% *(10/29)* |
 | crates/conjure-cp-core/src/representation/types.rs | ❌ 34% *(14/41)* |
 | crates/conjure-cp-core/src/solver/mod.rs | ❌ 35% *(15/43)* |
-| crates/conjure-cp-core/src/settings.rs | ❌ 39% *(33/84)* |
 | crates/conjure-cp-core/src/ast/model.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/ast/sat_encoding.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/bug.rs | ❌ 43% *(3/7)* |
+| crates/conjure-cp-core/src/settings.rs | ❌ 43% *(39/90)* |
 | crates/conjure-cp-core/src/stats/solver_stats.rs | ❌ 44% *(4/9)* |
 | crates/conjure-cp-core/src/ast/ac_operators.rs | ❌ 46% *(6/13)* |
 | crates/conjure-cp-core/src/ast/sat_decision.rs | ❌ 46% *(61/134)* |
@@ -111,7 +111,7 @@ Commit: [08253a68681048d818626c17425cda853176ea4a](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/categories.rs | ❌ 89% *(8/9)* |
 | crates/conjure-cp-core/src/representation/legacy.rs | ✅ 90% *(9/10)* |
 | crates/conjure-cp-core/src/ast/serde.rs | ✅ 91% *(10/11)* |
-| crates/conjure-cp-core/src/ast/expressions.rs | ✅ 95% *(121/127)* |
+| crates/conjure-cp-core/src/ast/expressions.rs | ✅ 95% *(122/128)* |
 | crates/conjure-cp-core/src/ast/assertions.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/domains/ground.rs | ✅ 100% *(17/17)* |
 | crates/conjure-cp-core/src/ast/expression_arena.rs | ✅ 100% *(2/2)* |
