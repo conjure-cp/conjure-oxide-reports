@@ -84,7 +84,7 @@
 <a href=#84 id=84 data-nosnippet>84</a>                <span class="kw">return </span><span class="bool-val">false</span>;
 <a href=#85 id=85 data-nosnippet>85</a>            }
 <a href=#86 id=86 data-nosnippet>86</a>            <span class="kw">let </span>is_safe = reference
-<a href=#87 id=87 data-nosnippet>87</a>                .with_resolved_expression(|resolved| helper(resolved, resolving))
+<a href=#87 id=87 data-nosnippet>87</a>                .with_one_binding(|resolved| helper(resolved, resolving))
 <a href=#88 id=88 data-nosnippet>88</a>                .unwrap_or(<span class="bool-val">true</span>);
 <a href=#89 id=89 data-nosnippet>89</a>            resolving.remove(<span class="kw-2">&amp;</span>id);
 <a href=#90 id=90 data-nosnippet>90</a>            <span class="kw">return </span>is_safe;
@@ -216,7 +216,7 @@
 <a href=#216 id=216 data-nosnippet>216</a>            .cloned()
 <a href=#217 id=217 data-nosnippet>217</a>            .map(|literal| Expr::Atomic(Metadata::new(), Atom::Literal(literal))),
 <a href=#218 id=218 data-nosnippet>218</a>        Expr::Atomic(<span class="kw">_</span>, Atom::Reference(reference)) =&gt; reference
-<a href=#219 id=219 data-nosnippet>219</a>            .with_resolved_expression(|resolved| resolve_matrix_element(resolved, index))
+<a href=#219 id=219 data-nosnippet>219</a>            .with_alias_body(|resolved| resolve_matrix_element(resolved, index))
 <a href=#220 id=220 data-nosnippet>220</a>            .flatten()
 <a href=#221 id=221 data-nosnippet>221</a>            .or_else(|| {
 <a href=#222 id=222 data-nosnippet>222</a>                <span class="comment">// Computed constant lettings are uncommon, but retain support for them. This
@@ -1142,7 +1142,7 @@
 <a href=#1142 id=1142 data-nosnippet>1142</a>            <span class="prelude-val">Ok</span>(RuleEffect::pure(Expr::from(value)))
 <a href=#1143 id=1143 data-nosnippet>1143</a>        }
 <a href=#1144 id=1144 data-nosnippet>1144</a>        Expr::Minus(<span class="kw">_</span>, <span class="kw">_</span>, <span class="kw">_</span>) =&gt; <span class="prelude-val">Err</span>(RuleNotApplicable),
-<a href=#1145 id=1145 data-nosnippet>1145</a>        Expr::Card(<span class="kw">_</span>, <span class="kw">_</span>) =&gt; <span class="prelude-val">Err</span>(RuleNotApplicable),
+<a href=#1145 id=1145 data-nosnippet>1145</a>        Expr::Freq(..) | Expr::Card(<span class="kw">_</span>, <span class="kw">_</span>) =&gt; <span class="prelude-val">Err</span>(RuleNotApplicable),
 <a href=#1146 id=1146 data-nosnippet>1146</a>
 <a href=#1147 id=1147 data-nosnippet>1147</a>        <span class="comment">// As these are in a low level solver form, I'm assuming that these have already been
 <a href=#1148 id=1148 data-nosnippet>1148</a>        // simplified and partially evaluated.
