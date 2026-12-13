@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-93ba918b.js";
+            window.path_to_searchindex_js = "../searchindex-3e10d036.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-be5c4f13.js"></script>
@@ -220,6 +220,47 @@ letting y be 6
 </ol>
 <p>Want to see exactly what rules were applied? Check out the <a href="command-line-guide/logging.html">Logging guide</a>.</p>
 <p>If you are curious about more complex models, you can check out the models that we use to test Conjure Oxide, available in the <code>test-suite/tests/exhaustive</code> directory of the repository.</p>
+<h2 id="enums-and-matrices-in-simplified-json"><a class="header" href="#enums-and-matrices-in-simplified-json">Enums and matrices in simplified JSON</a></h2>
+<p>Suppose we have the following model in <code>costs.essence</code>.</p>
+<pre><code class="language-essence">letting Colour be new type enum {Red, Green}
+given costs : matrix indexed by [Colour] of int(1..9)
+find x : Colour
+such that costs[x] = 3
+</code></pre>
+<p>We can give the costs in <code>costs.json</code> using the names of the colours as keys.</p>
+<pre><code class="language-json">{"costs":{"Green":5,"Red":3}}
+</code></pre>
+<pre><code class="language-bash">conjure-oxide --solver minion solve --output-format=json costs.essence costs.json
+</code></pre>
+<p>This gives <code>[{"x":"Red"}]</code>. We could equally have used <code>{"costs":[3,5]}</code>.
+The first entry is for <code>Red</code> as it comes first in the declaration of <code>Colour</code>.</p>
+<p>On input we accept either an array in index order or an object with a key for
+each index. On output we use an array for a single contiguous range of integers.
+For other index domains we use an object, as we do for functions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Index domain</th><th>JSON output</th><th>Also accepted on input</th></tr>
+</thead>
+<tbody>
+<tr><td><code>int(-1..0)</code></td><td><code>[3,5]</code></td><td><code>{"-1":3,"0":5}</code></td></tr>
+<tr><td><code>int(2,10)</code></td><td><code>{"2":3,"10":5}</code></td><td><code>[3,5]</code></td></tr>
+<tr><td><code>bool</code></td><td><code>{"false":3,"true":5}</code></td><td><code>[3,5]</code></td></tr>
+<tr><td><code>Colour</code></td><td><code>{"Red":3,"Green":5}</code></td><td><code>[3,5]</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>We make this choice independently for each dimension. For example, a matrix
+indexed by <code>[Colour, int(0..1)]</code> might give <code>{"Red":[3,5],"Green":[4,6]}</code>.</p>
+<p>We can also leave the choice of colours to the parameter file. Replace
+the first line of the model with <code>given Colour new type enum</code>. In an
+Essence parameter file we write <code>letting Colour be new type enum {Red, Green}</code>.
+The corresponding JSON parameter file is</p>
+<pre><code class="language-json">{"Colour":["Red","Green"],"costs":{"Red":3,"Green":5}}
+</code></pre>
+<p>For an unnamed type, e.g. <code>letting U be new type of size 2</code>, we use the same
+names as in an Essence solution, <code>"U_1"</code> and <code>"U_2"</code>. This also applies to
+function keys and matrix indices.</p>
 <h2 id="running-with-different-solvers"><a class="header" href="#running-with-different-solvers">Running with Different Solvers</a></h2>
 <p><code>--solver</code> takes <code>minion</code>, <code>sat</code>, or <code>z3</code>.</p>
 <p>How a model is <em>expressed</em> for the chosen solver is separate from which solver it is. SAT has no
