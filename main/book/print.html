@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-6e706ff5.js";
+            window.path_to_searchindex_js = "searchindex-93ba918b.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-6d1c97b0.js"></script>
+        <script src="toc-be5c4f13.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -592,6 +592,7 @@ tracker</a>.</p>
 <li>Do not clone a value just to ask it a question. Prefer borrowed views and iterators for checks
 such as lengths, predicates, lookups, and traversal; clone only data that must escape.</li>
 <li>Put representation-dependent rules under <code>types/&lt;type&gt;/&lt;representation&gt;/vertical</code>; reserve <code>types/&lt;type&gt;/horizontal</code> for representation-independent rules.</li>
+<li>See the <a href="#implementation-guidelines">Implementation Guidelines</a> for alias resolution and Essence value equality.</li>
 </ul>
 <h3 id="adding-tests"><a class="header" href="#adding-tests">Adding Tests</a></h3>
 <p>Prefer tests in <code>test-suite</code> over Rust <code>#[test]</code> functions.</p>
@@ -2001,6 +2002,43 @@ public void fnReturnsError(a,b) {
 <p>This is what caused the infamous cloudflare outage. <a href="#fr-6-1">↩</a></p>
 </li>
 </ol>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="implementation-guidelines"><a class="header" href="#implementation-guidelines">Implementation Guidelines</a></h1>
+<h2 id="following-aliases"><a class="header" href="#following-aliases">Following aliases</a></h2>
+<pre><code class="language-essence">find x : int(1..3)
+letting a be x + 1
+letting b be a
+</code></pre>
+<p>A rule inspecting <code>b</code> usually wants to see <code>x + 1</code>. Use <code>Expression::with_resolved</code>.
+It follows aliases at the head of the expression and leaves the operands alone.
+Change the second line to <code>letting a be x</code> and the same call gives you the
+reference to <code>x</code>, including its selected representation.</p>
+<p>Use <code>Reference::resolve</code> if you need to distinguish a decision variable,
+a value binding and an unbound declaration. It returns an error on a cycle.
+Use <code>with_one_binding</code> when a visitor needs to see each declaration along the way.
+Quantified bindings can change between visits.</p>
+<h2 id="matching-generators"><a class="header" href="#matching-generators">Matching generators</a></h2>
+<p>In <code>[i | i &lt;- s]</code>, the declaration of <code>i</code> holds the source expression <code>s</code>.
+Use <code>Comprehension::matching_generators</code> to inspect it through aliases.
+If you rewrite the generator to a membership guard, keep the original <code>s</code>
+in <code>i in s</code>. A parameter’s declared domain can be tighter than the domain
+inferred from its value.</p>
+<p>Use <code>Comprehension::represented_generator</code> for a representation-specific rule.</p>
+<ul>
+<li><code>ReprLookup::Selected</code> requires the requested representation to be selected on this use.</li>
+<li><code>ReprLookup::SelectedOrStored</code> also allows the rule to use a representation stored on the declaration when this use has no selection.</li>
+</ul>
+<p>Neither option overrides a different selection.</p>
+<h2 id="comparing-essence-values"><a class="header" href="#comparing-essence-values">Comparing Essence values</a></h2>
+<p><code>allDiff([{1,2},{2,1}])</code> is false. The two literals have different ASTs and
+denote the same set. Rust equality on <code>Literal</code> compares syntax.</p>
+<p>Use <code>a.essence_eq(b)</code> and <code>a.essence_cmp(b)</code> for evaluated values.
+Use <code>EssenceValueSet</code> and <code>EssenceValueMap</code> for membership and lookup.
+Both accept owned and borrowed keys via <code>EssenceValue::from</code>.
+A <code>HashSet&lt;Literal&gt;</code> would count the two sets above separately.</p>
+<p>Test the inline expression and an alias chain. Reorder an unordered operand,
+then change something that matters. For example, <code>mset(1,2,1)</code> and
+<code>mset(1,1,2)</code> are equal. Removing one of the <code>1</code>s changes the value.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="representation-rules-and-transformation-rules-1"><a href="#representation-rules-and-transformation-rules-1" class="header">Representation Rules and Transformation Rules</a></h1>
 <h2 id="representation-rules-and-transformation-rules"><a class="header" href="#representation-rules-and-transformation-rules">Representation Rules and Transformation Rules</a></h2>
@@ -4928,17 +4966,20 @@ $ Invalid
 find fizz: multiset of int(1..10)               $ there must be a upper-bounded size attribute
 find buzz: multiset (minSize 3) of int(1..10)   $ this is a lower bound, there is no upper bound on the size attribute
 </code></pre>
-<h2 id="operators-1"><a class="header" href="#operators-1">Operators</a></h2>
-<p>There are four operators which are defined on functions. These are represented as <code>Expressions</code> in Conjure-Oxide.</p>
-<ul>
-<li><code>hist(m)</code> - histogram of multi-set <code>m</code></li>
-<li><code>max(m)</code> - largest element in ordered multiset <code>m</code></li>
-<li><code>min(m)</code> - largest element in ordered multiset <code>m</code></li>
-<li><code>freq(m,e)</code> - counts occurrences of element <code>e</code> in multiset <code>m</code></li>
-</ul>
-<blockquote>
-<p>As of 29th April 2026, <code>Min</code> and <code>Max</code> have been added as Expressions, but <code>Hist</code> and <code>Freq</code> have not. There is no support for rewriting rules or solving.</p>
-</blockquote>
+<h2 id="frequency"><a class="header" href="#frequency">Frequency</a></h2>
+<p><code>freq(m,x)</code> is the number of occurrences of <code>x</code> in the multiset <code>m</code>.
+For example, if <code>m = mset(1,1,3)</code>, then <code>freq(m,1) = 2</code> and <code>freq(m,2) = 0</code>.</p>
+<p>Both arguments can contain decision variables.</p>
+<pre><code class="language-essence">find m : mset (size 3) of int(1..3)
+find x : int(1..3)
+such that freq(m,x) = 2
+</code></pre>
+<p>This requires one of the three values to occur twice. The third element must
+be different from <code>x</code>. Writing <code>x in m</code> would allow one, two or three
+occurrences.</p>
+<p>The constant evaluator compares the elements using Essence equality.
+For a decision multiset, the occurrence, counts, repetition and packed
+representations each use the same count as their membership test.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="relations"><a class="header" href="#relations">Relations</a></h1>
 <h2 id="what-are-relations"><a class="header" href="#what-are-relations">What Are Relations</a></h2>
@@ -4971,7 +5012,7 @@ find buzz: multiset (minSize 3) of int(1..10)   $ this is a lower bound, there i
 <li><code>equivalence</code></li>
 <li><code>partialOrder</code></li>
 </ul>
-<h2 id="operators-2"><a class="header" href="#operators-2">Operators</a></h2>
+<h2 id="operators-1"><a class="header" href="#operators-1">Operators</a></h2>
 <p>There is one special operator which is defined on relations.</p>
 <ul>
 <li><code>RelationProj(r, ps)</code> - Returns a new relation after projecting projectors ps onto relation r.<br>
@@ -5005,7 +5046,7 @@ $ ({2,3}, {5})                       this would be invalid for two reasons:
 $                                       &gt; it is not regular (different cardinalities)
 $                                       &gt; there is a minPartSize of 2, and one part has a cardinality of 1
 </code></pre>
-<h2 id="operators-3"><a class="header" href="#operators-3">Operators</a></h2>
+<h2 id="operators-2"><a class="header" href="#operators-2">Operators</a></h2>
 <ul>
 <li><code>apart(S, P)</code> holds when every element of <code>S</code> belongs to <code>P</code> and no single part contains all of <code>S</code>.</li>
 <li><code>participants</code>: union of all parts of a partition</li>
@@ -5026,7 +5067,7 @@ with every selected participant. Neither check needs to construct <code>parts(P)
 <p>A variant domain stores key value domain pair fields. However, unlike a record, a variant literal can only use one of these fields at once. This field is referred to as active.</p>
 <p>Variants contain a list of fields, with domains, which they can take. They are defined for both <code>GroundDomain</code> and <code>UnresolvedDomain</code>, and stored as <code>Variant(Vec&lt;FieldEntry&gt;)</code>.</p>
 <p>The result of a variant is a single field value. As such the <code>AbstractLiteral</code> for variants is defined as <code>Variant(Moo&lt;FieldValue&lt;T&gt;&gt;)</code>. This AbstractLiteral type means variants can be represented explicitly.</p>
-<h2 id="operators-4"><a class="header" href="#operators-4">Operators</a></h2>
+<h2 id="operators-3"><a class="header" href="#operators-3">Operators</a></h2>
 <p>There is one special operator which is defined on only variants.</p>
 <ul>
 <li><code>Active(v, f)</code> - Returns whether field f is currently the field active in variant v.</li>
@@ -5055,7 +5096,7 @@ find buzz: sequence (bijective) of int(1..5)
 $ Syntactically Invalid
 find biff: sequence (minSize 3, size 4) of int(2..7) $ Cardinality attribute cannot be single and not single
 </code></pre>
-<h2 id="operators-5"><a class="header" href="#operators-5">Operators</a></h2>
+<h2 id="operators-4"><a class="header" href="#operators-4">Operators</a></h2>
 <p>There are two operators which are defined on sequences. These are represented as <code>Expressions</code> in Conjure-Oxide.</p>
 <ul>
 <li><code>subsequence</code>: does the sequence <code>s</code> appear in the same order in <code>t</code> (e.g. <code>s=1,2,3</code> and <code>t=1,3</code> are subsequences)</li>
