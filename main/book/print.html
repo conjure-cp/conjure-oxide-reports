@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-3e10d036.js";
+            window.path_to_searchindex_js = "searchindex-41457a8f.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-be5c4f13.js"></script>
@@ -449,6 +449,28 @@ rather than silently switching representation. <code>--channelling no</code> kee
 one representation per variable, and <code>yes</code> permits multiple channelled representations.</p>
 <p>Exhaustive-test configurations can use <code>channelling = "uniform"</code> with <code>heuristic = "x"</code> to
 exercise the available combinations without choosing independently for each integer variable.</p>
+<h3 id="branching-order-with-minion"><a class="header" href="#branching-order-with-minion">Branching order with Minion</a></h3>
+<p>Use <code>branching on</code> to put some finds first in the search order.</p>
+<pre><code class="language-essence">find x, y : bool
+branching on [y]
+</code></pre>
+<p>With <code>--minion-varorder static</code>, Minion branches on <code>y</code> first and then on <code>x</code>.
+Asking for all solutions gives all four assignments. An empty list leaves
+both finds in the search.</p>
+<p>Change <code>find x, y : bool</code> to two declarations to enumerate only <code>y</code>.</p>
+<pre><code class="language-essence">findAux x : bool
+find y : bool
+branching on [y]
+</code></pre>
+<p>This gives two solutions. Minion finds one value of <code>x</code> for each value of <code>y</code>.</p>
+<p>We can branch on an expression as well. For example, to try values for
+the second entry of a matrix first, we can write</p>
+<pre><code class="language-essence">find x : matrix indexed by [int(1..2)] of bool
+branching on [x[2]]
+</code></pre>
+<p>With static variable ordering the first two solutions have <code>x[2] = false</code>.
+We still get all four solutions. A computed expression needs a finite
+scalar domain and cannot depend on a <code>findAux</code> variable.</p>
 <h3 id="sat-solver"><a class="header" href="#sat-solver">SAT Solver</a></h3>
 <p>Use <code>--solver sat</code> and select a compiled backend with <code>--sat-backend cadical</code> or <code>--sat-backend batsat</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
