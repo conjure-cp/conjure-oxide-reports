@@ -1,13 +1,13 @@
 # RustDoc Coverage Report
 
-Commit: [d4bd67bd0fcea32c5f13362d55bf6d82cdb7cb1c](https://github.com/conjure-cp/conjure-oxide/commit/d4bd67bd0fcea32c5f13362d55bf6d82cdb7cb1c)
+Commit: [8dd5ca56f7099d2c8afaef07e38590022318ddd2](https://github.com/conjure-cp/conjure-oxide/commit/8dd5ca56f7099d2c8afaef07e38590022318ddd2)
 
 **conjure-cp:** 96% documented -- 55/57
 **conjure-cp-cli:** 50% documented -- 127/254
-**conjure-cp-core:** 53% documented -- 628/1179
+**conjure-cp-core:** 54% documented -- 639/1191
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
-**conjure-cp-essence-parser:** 16% documented -- 32/194
+**conjure-cp-essence-parser:** 17% documented -- 33/194
 **conjure-cp-lsp:** 0% documented -- 0/29
 **conjure-cp-rule-macros:** 50% documented -- 2/4
 **conjure-cp-rules:** 10% documented -- 4/40
@@ -67,20 +67,19 @@ Commit: [d4bd67bd0fcea32c5f13362d55bf6d82cdb7cb1c](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/types.rs | ❌ 16% *(3/19)* |
 | crates/conjure-cp-core/src/stats/rewriter_stats.rs | ❌ 17% *(1/6)* |
 | crates/conjure-cp-core/src/representation/registry.rs | ❌ 20% *(1/5)* |
+| crates/conjure-cp-core/src/rule_engine/rewriter_common.rs | ❌ 20% *(1/5)* |
 | crates/conjure-cp-core/src/solver/adaptors/minion/adaptor.rs | ❌ 21% *(6/28)* |
 | crates/conjure-cp-core/src/ast/domains/error.rs | ❌ 22% *(2/9)* |
 | crates/conjure-cp-core/src/ast/domains/int_val.rs | ❌ 25% *(1/4)* |
 | crates/conjure-cp-core/src/ast/records.rs | ❌ 25% *(1/4)* |
-| crates/conjure-cp-core/src/rule_engine/rewriter_common.rs | ❌ 25% *(1/4)* |
 | crates/conjure-cp-core/src/ast/literals.rs | ❌ 29% *(7/24)* |
 | crates/conjure-cp-core/src/ast/unnamed.rs | ❌ 29% *(2/7)* |
 | crates/conjure-cp-core/src/ast/atom.rs | ❌ 33% *(1/3)* |
 | crates/conjure-cp-core/src/ast/objective.rs | ❌ 33% *(2/6)* |
-| crates/conjure-cp-core/src/ast/reference.rs | ❌ 33% *(1/3)* |
 | crates/conjure-cp-core/src/solver/adaptors/rustsat/backend.rs | ❌ 33% *(2/6)* |
-| crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 34% *(10/29)* |
 | crates/conjure-cp-core/src/representation/types.rs | ❌ 34% *(14/41)* |
 | crates/conjure-cp-core/src/solver/mod.rs | ❌ 35% *(15/43)* |
+| crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 39% *(12/31)* |
 | crates/conjure-cp-core/src/ast/model.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/ast/sat_encoding.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/bug.rs | ❌ 43% *(3/7)* |
@@ -105,13 +104,14 @@ Commit: [d4bd67bd0fcea32c5f13362d55bf6d82cdb7cb1c](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/lib.rs | ❌ 75% *(3/4)* |
 | crates/conjure-cp-core/src/rule_engine/mod.rs | ❌ 75% *(6/8)* |
 | crates/conjure-cp-core/src/representation/id.rs | ❌ 80% *(4/5)* |
+| crates/conjure-cp-core/src/ast/reference.rs | ❌ 82% *(9/11)* |
 | crates/conjure-cp-core/src/ast/declaration.rs | ❌ 83% *(50/60)* |
 | crates/conjure-cp-core/src/ast/mod.rs | ❌ 83% *(5/6)* |
 | crates/conjure-cp-core/src/ast/domains/domain.rs | ❌ 88% *(7/8)* |
 | crates/conjure-cp-core/src/ast/categories.rs | ❌ 89% *(8/9)* |
 | crates/conjure-cp-core/src/representation/legacy.rs | ✅ 90% *(9/10)* |
 | crates/conjure-cp-core/src/ast/serde.rs | ✅ 91% *(10/11)* |
-| crates/conjure-cp-core/src/ast/expressions.rs | ✅ 95% *(122/128)* |
+| crates/conjure-cp-core/src/ast/expressions.rs | ✅ 95% *(123/129)* |
 | crates/conjure-cp-core/src/ast/assertions.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/domains/ground.rs | ✅ 100% *(17/17)* |
 | crates/conjure-cp-core/src/ast/expression_arena.rs | ✅ 100% *(2/2)* |
@@ -162,9 +162,9 @@ Commit: [d4bd67bd0fcea32c5f13362d55bf6d82cdb7cb1c](https://github.com/conjure-cp
 | crates/conjure-cp-essence-parser/src/errors.rs | ❌ 20% *(6/30)* |
 | crates/conjure-cp-essence-parser/src/parser/parse_model.rs | ❌ 20% *(1/5)* |
 | crates/conjure-cp-essence-parser/src/diagnostics/error_detection/collect_errors.rs | ❌ 25% *(1/4)* |
-| crates/conjure-cp-essence-parser/src/parser/util.rs | ❌ 31% *(12/39)* |
 | crates/conjure-cp-essence-parser/src/parser/domain.rs | ❌ 33% *(1/3)* |
 | crates/conjure-cp-essence-parser/src/parser/traversal.rs | ❌ 33% *(2/6)* |
+| crates/conjure-cp-essence-parser/src/parser/util.rs | ❌ 33% *(13/39)* |
 | crates/conjure-cp-essence-parser/src/parser/expression.rs | ❌ 50% *(2/4)* |
 | crates/conjure-cp-essence-parser/src/parser/letting.rs | ❌ 50% *(1/2)* |
 | crates/conjure-cp-essence-parser/src/parser/syntax_errors.rs | ❌ 50% *(2/4)* |
