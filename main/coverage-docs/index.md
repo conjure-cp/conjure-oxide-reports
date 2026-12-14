@@ -1,10 +1,10 @@
 # RustDoc Coverage Report
 
-Commit: [8a18031ce82dcfd279c3c99cfa9a48c941fdcf96](https://github.com/conjure-cp/conjure-oxide/commit/8a18031ce82dcfd279c3c99cfa9a48c941fdcf96)
+Commit: [df74de52da55c412a14bd5c60868dfee0f97fff8](https://github.com/conjure-cp/conjure-oxide/commit/df74de52da55c412a14bd5c60868dfee0f97fff8)
 
 **conjure-cp:** 96% documented -- 55/57
 **conjure-cp-cli:** 51% documented -- 131/257
-**conjure-cp-core:** 55% documented -- 677/1229
+**conjure-cp-core:** 55% documented -- 679/1230
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
 **conjure-cp-essence-parser:** 20% documented -- 39/197
@@ -52,7 +52,6 @@ Commit: [8a18031ce82dcfd279c3c99cfa9a48c941fdcf96](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/context.rs | ❌ 0% *(0/12)* |
 | crates/conjure-cp-core/src/representation/mod.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/representation/store.rs | ❌ 0% *(0/1)* |
-| crates/conjure-cp-core/src/representation/util.rs | ❌ 0% *(0/3)* |
 | crates/conjure-cp-core/src/solver/adaptors/rustsat/mod.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/solver/adaptors/smt/mod.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/stats/mod.rs | ❌ 0% *(0/7)* |
@@ -74,6 +73,7 @@ Commit: [8a18031ce82dcfd279c3c99cfa9a48c941fdcf96](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/unnamed.rs | ❌ 29% *(2/7)* |
 | crates/conjure-cp-core/src/ast/atom.rs | ❌ 33% *(1/3)* |
 | crates/conjure-cp-core/src/ast/objective.rs | ❌ 33% *(2/6)* |
+| crates/conjure-cp-core/src/representation/util.rs | ❌ 33% *(1/3)* |
 | crates/conjure-cp-core/src/solver/adaptors/rustsat/backend.rs | ❌ 33% *(2/6)* |
 | crates/conjure-cp-core/src/representation/types.rs | ❌ 34% *(14/41)* |
 | crates/conjure-cp-core/src/solver/mod.rs | ❌ 35% *(15/43)* |
@@ -90,8 +90,8 @@ Commit: [8a18031ce82dcfd279c3c99cfa9a48c941fdcf96](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/rule_engine/rewriter_common.rs | ❌ 56% *(5/9)* |
 | crates/conjure-cp-core/src/rule_engine/resolve_rules.rs | ❌ 57% *(4/7)* |
 | crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 58% *(22/38)* |
-| crates/conjure-cp-core/src/ast/eval.rs | ❌ 58% *(15/26)* |
 | crates/conjure-cp-core/src/rule_engine/rule.rs | ❌ 58% *(18/31)* |
+| crates/conjure-cp-core/src/ast/eval.rs | ❌ 59% *(16/27)* |
 | crates/conjure-cp-core/src/ast/model.rs | ❌ 63% *(5/8)* |
 | crates/conjure-cp-core/src/solver/states.rs | ❌ 64% *(7/11)* |
 | crates/conjure-cp-core/src/ast/partial_eval.rs | ❌ 67% *(2/3)* |
