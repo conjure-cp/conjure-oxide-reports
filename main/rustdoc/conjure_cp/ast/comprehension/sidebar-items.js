@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["ComprehensionQualifier"],"struct":["Comprehension","ComprehensionBuilder"]};
+window.SIDEBAR_ITEMS = {"enum":["ComprehensionKind","ComprehensionQualifier"],"struct":["Comprehension","ComprehensionBuilder"]};
