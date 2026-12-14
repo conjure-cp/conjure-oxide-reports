@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"fn":["detach_comprehension_scopes","replace_declaration_ptrs_in_domain","replace_declaration_ptrs_in_expr"]};

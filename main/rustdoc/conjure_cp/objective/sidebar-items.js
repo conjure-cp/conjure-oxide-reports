@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["introduce_objective_auxiliary"]};
+window.SIDEBAR_ITEMS = {"fn":["expand_value_lettings","introduce_objective_auxiliary","lift_to_previous_solution"]};
