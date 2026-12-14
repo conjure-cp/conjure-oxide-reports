@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-6f3ab495.js";
+            window.path_to_searchindex_js = "searchindex-f5667dcd.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-be5c4f13.js"></script>
@@ -370,6 +370,39 @@ letting y be 6
 </ol>
 <p>Want to see exactly what rules were applied? Check out the <a href="#logging">Logging guide</a>.</p>
 <p>If you are curious about more complex models, you can check out the models that we use to test Conjure Oxide, available in the <code>test-suite/tests/exhaustive</code> directory of the repository.</p>
+<h2 id="counting-occurrences"><a class="header" href="#counting-occurrences">Counting occurrences</a></h2>
+<p>Suppose we want exactly two threes and one five in a matrix of four integers.</p>
+<pre><code class="language-essence">find xs : matrix indexed by [int(1..4)] of int(1..6)
+such that globalCardinality(xs, function(3 --&gt; 2, 5 --&gt; 1))
+</code></pre>
+<p>The remaining entry can be 1, 2, 4 or 6. The function gives a non-negative count
+for each value we want to constrain. Use <code>atLeast</code> or <code>atMost</code> with the same
+arguments for lower or upper bounds. List each key once.</p>
+<p>The counts themselves can be decision variables. In a magic sequence, the entry
+at position <code>i</code> tells us how often <code>i</code> occurs in the sequence.</p>
+<pre><code class="language-essence">letting n be 7
+find x : matrix indexed by [int(0..n-1)] of int(0..n-1)
+such that globalCardinality(x, function(i --&gt; x[i] | i : int(0..n-1)))
+</code></pre>
+<h3 id="updating-older-models"><a class="header" href="#updating-older-models">Updating older models</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Old spelling</th><th>Write instead</th></tr>
+</thead>
+<tbody>
+<tr><td><code>gcc(xs, [3,5], [2,1])</code> or <code>gccweak(xs, [3,5], [2,1])</code></td><td><code>globalCardinality(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
+<tr><td><code>atleast(xs, [2,1], [3,5])</code></td><td><code>atLeast(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
+<tr><td><code>atmost(xs, [2,1], [3,5])</code></td><td><code>atMost(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
+<tr><td><code>allDiff(xs)</code></td><td><code>allDifferent(xs)</code></td></tr>
+<tr><td><code>allDiffExcept(xs, 0)</code></td><td><code>allDifferentExcept(xs, 0)</code></td></tr>
+<tr><td><code>negative_table(xs, rows)</code></td><td><code>negativeTable(xs, rows)</code></td></tr>
+<tr><td><code>catchUndef(e, d)</code></td><td><code>catchUndefined(e, d)</code></td></tr>
+<tr><td><code>xs &lt;lex ys</code> or <code>xs &lt;=lex ys</code></td><td><code>xs &lt; ys</code> or <code>xs &lt;= ys</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Matrix comparisons use lexicographic order. The same change applies to <code>&gt;</code> and <code>&gt;=</code>.</p>
 <h2 id="enums-and-matrices-in-simplified-json"><a class="header" href="#enums-and-matrices-in-simplified-json">Enums and matrices in simplified JSON</a></h2>
 <p>Suppose we have the following model in <code>costs.essence</code>.</p>
 <pre><code class="language-essence">letting Colour be new type enum {Red, Green}
@@ -2093,7 +2126,7 @@ inferred from its value.</p>
 </ul>
 <p>Neither option overrides a different selection.</p>
 <h2 id="comparing-essence-values"><a class="header" href="#comparing-essence-values">Comparing Essence values</a></h2>
-<p><code>allDiff([{1,2},{2,1}])</code> is false. The two literals have different ASTs and
+<p><code>allDifferent([{1,2},{2,1}])</code> is false. The two literals have different ASTs and
 denote the same set. Rust equality on <code>Literal</code> compares syntax.</p>
 <p>Use <code>a.essence_eq(b)</code> and <code>a.essence_cmp(b)</code> for evaluated values.
 Use <code>EssenceValueSet</code> and <code>EssenceValueMap</code> for membership and lookup.
@@ -3250,7 +3283,7 @@ last updated: 3-3-2026
 <tr><td><code>detects_keyword_as_identifier_letting</code></td><td>Syntax error: Keyword as identifiers</td><td>find letting,b,c: int(1..3)</td><td>To make sure that the keyword ‘letting’ cannot be used as an identifier</td></tr>
 <tr><td><code>detects_keyword_as_identifier_bool</code></td><td>Syntax error: Keyword as identifiers</td><td>find bool: bool</td><td>To make sure that the keyword ‘bool’ cannot be used as an identifier</td></tr>
 <tr><td><code>invalid_top_level_statement_expression</code></td><td>Syntax error: Malformed top level statements</td><td>a,a,b: int(1..3)</td><td>To make sure that a missing ‘find’ keyword will cause a top level error</td></tr>
-<tr><td><code>malformed_find_2</code></td><td>Syntax error: Malformed top level statements</td><td>find &gt;=lex,b,c: int(1..3)</td><td>To make sure that complex operators cannot be used as an identifier</td></tr>
+<tr><td><code>malformed_find_2</code></td><td>Syntax error: Malformed top level statements</td><td>find &gt;=,b,c: int(1..3)</td><td>To make sure that complex operators cannot be used as an identifier</td></tr>
 <tr><td><code>malformed_find_3</code></td><td>Syntax error: Malformed top level statements</td><td>find +,b,c: int(1..3)</td><td>To make sure that operators cannot be used as an identifier</td></tr>
 <tr><td><code>unexpected_colon_used_as_identifier</code></td><td>Syntax error: Malformed top level statements</td><td>find :,b,c: int(1..3)</td><td>To make sure that colons cannot be used as an identifier</td></tr>
 <tr><td><code>missing_colon_domain_in_find_statement_1st_line</code></td><td>Syntax error: Malformed top level statements</td><td>find x</td><td>To make sure that missing the colon and domain in a ‘find’ statement will cause a top level error</td></tr>
@@ -3273,8 +3306,8 @@ last updated: 3-3-2026
 <tr><td><code>unexpected_token_in_matrix_domain</code></td><td>Syntax error: Unexpected token</td><td>find x: matrix indexed by [int, &amp;] of int</td><td>To detect unexpected token in a matrix domain</td></tr>
 <tr><td><code>unexpected_token_in_set_literal</code></td><td>Syntax error: Unexpected token</td><td>find x: set of int<br>such that x = {1, 2, @}</td><td>To detect unexpected token in a set literal</td></tr>
 <tr><td><code>multiple_unexpected_tokens</code></td><td>Syntax error: Unexpected token</td><td>find x: set of int;<br>such that x = {1, 2, @}</td><td>To make sure that the syntactic checker can detect multiple unexpected tokens</td></tr>
-<tr><td><code>unexpected_x_in_all_diff</code></td><td>Syntax error: Unexpected token</td><td>find a : bool<br>such that a = allDiff([1,2,4,1]x)</td><td>To detect unexpected tokens in all diffs</td></tr>
-<tr><td><code>unexpected_int_at_the_end</code></td><td>Syntax error: Unexpected token</td><td>find a : bool<br>such that a = allDiff([1,2,4,1])8</td><td>To detect unexpected tokens at the end of a line</td></tr>
+<tr><td><code>unexpected_x_in_all_diff</code></td><td>Syntax error: Unexpected token</td><td>find a : bool<br>such that a = allDifferent([1,2,4,1]x)</td><td>To detect unexpected tokens in all diffs</td></tr>
+<tr><td><code>unexpected_int_at_the_end</code></td><td>Syntax error: Unexpected token</td><td>find a : bool<br>such that a = allDifferent([1,2,4,1])8</td><td>To detect unexpected tokens at the end of a line</td></tr>
 <tr><td><code>unexpected_token_in_identifier</code></td><td>Syntax error: Unexpected token</td><td>find v@lue: int(1..3)</td><td>To detect unexpected tokens in a variable name</td></tr>
 <tr><td><code>detects_undefined_variable</code></td><td>Semantic error: Undefined variable</td><td>find x: int(1..10)<br>such that x = y</td><td>To make sure that undefined variables will raise an error</td></tr>
 <tr><td><code>no_errors_for_valid_code</code></td><td>None</td><td>find x, y: int(1..10)<br>such that x + y = 10</td><td>To make sure that the semantic checker will not give an error when there is none</td></tr>
@@ -5866,7 +5899,7 @@ and should not affect how the solver crates are written. See <a href="#solver-ad
         <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
-        <script src="highlight-f33deea9.js"></script>
+        <script src="highlight-b5cb1ad1.js"></script>
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
