@@ -1,10 +1,10 @@
 # RustDoc Coverage Report
 
-Commit: [07e839c19d492742012c5d45a56cddbb1e6e448a](https://github.com/conjure-cp/conjure-oxide/commit/07e839c19d492742012c5d45a56cddbb1e6e448a)
+Commit: [8a18031ce82dcfd279c3c99cfa9a48c941fdcf96](https://github.com/conjure-cp/conjure-oxide/commit/8a18031ce82dcfd279c3c99cfa9a48c941fdcf96)
 
 **conjure-cp:** 96% documented -- 55/57
-**conjure-cp-cli:** 51% documented -- 129/255
-**conjure-cp-core:** 55% documented -- 670/1222
+**conjure-cp-cli:** 51% documented -- 131/257
+**conjure-cp-core:** 55% documented -- 677/1229
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
 **conjure-cp-essence-parser:** 20% documented -- 39/197
@@ -31,7 +31,7 @@ Commit: [07e839c19d492742012c5d45a56cddbb1e6e448a](https://github.com/conjure-cp
 | crates/conjure-cp-cli/src/utils/misc.rs            | ❌ 0% *(0/2)*       |
 | crates/conjure-cp-cli/src/utils/mod.rs             | ❌ 0% *(0/1)*       |
 | crates/conjure-cp-cli/src/main.rs                  | ❌ 24% *(4/17)*     |
-| crates/conjure-cp-cli/src/utils/conjure.rs         | ❌ 30% *(6/20)*     |
+| crates/conjure-cp-cli/src/utils/conjure.rs         | ❌ 33% *(7/21)*     |
 | crates/conjure-cp-cli/src/utils/testing.rs         | ❌ 38% *(6/16)*     |
 | crates/conjure-cp-cli/src/pretty.rs                | ❌ 40% *(2/5)*      |
 | crates/conjure-cp-cli/src/stats.rs                 | ❌ 43% *(28/65)*    |
@@ -42,7 +42,7 @@ Commit: [07e839c19d492742012c5d45a56cddbb1e6e448a](https://github.com/conjure-cp
 | crates/conjure-cp-cli/src/find_conjure.rs          | ✅ 100% *(1/1)*     |
 | crates/conjure-cp-cli/src/rule_trace_aggregates.rs | ✅ 100% *(2/2)*     |
 | crates/conjure-cp-cli/src/utils/rule_trace.rs      | ✅ 100% *(3/3)*     |
-| crates/conjure-cp-cli/src/utils/simplified_json.rs | ✅ 100% *(17/17)*   |
+| crates/conjure-cp-cli/src/utils/simplified_json.rs | ✅ 100% *(18/18)*   |
 
 ## RustDoc coverage for `conjure-cp-core`
 
@@ -113,16 +113,17 @@ Commit: [07e839c19d492742012c5d45a56cddbb1e6e448a](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/serde.rs | ✅ 91% *(10/11)* |
 | crates/conjure-cp-core/src/ast/expressions.rs | ✅ 94% *(124/132)* |
 | crates/conjure-cp-core/src/ast/assertions.rs | ✅ 100% *(4/4)* |
+| crates/conjure-cp-core/src/ast/comprehension/scope.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/domains/ground.rs | ✅ 100% *(17/17)* |
 | crates/conjure-cp-core/src/ast/expression_arena.rs | ✅ 100% *(2/2)* |
 | crates/conjure-cp-core/src/ast/integer_arithmetic.rs | ✅ 100% *(2/2)* |
-| crates/conjure-cp-core/src/ast/matrix.rs | ✅ 100% *(25/25)* |
+| crates/conjure-cp-core/src/ast/matrix.rs | ✅ 100% *(26/26)* |
 | crates/conjure-cp-core/src/ast/metadata.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/moo.rs | ✅ 100% *(1/1)* |
 | crates/conjure-cp-core/src/ast/name.rs | ✅ 100% *(6/6)* |
 | crates/conjure-cp-core/src/ast/pretty.rs | ✅ 100% *(12/12)* |
 | crates/conjure-cp-core/src/domain_tightening.rs | ✅ 100% *(2/2)* |
-| crates/conjure-cp-core/src/objective.rs | ✅ 100% *(2/2)* |
+| crates/conjure-cp-core/src/objective.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/representation/default_impls.rs | ✅ 100% *(5/5)* |
 | crates/conjure-cp-core/src/representation/uniform.rs | ✅ 100% *(2/2)* |
 | crates/conjure-cp-core/src/rule_engine/rewrite.rs | ✅ 100% *(1/1)* |
