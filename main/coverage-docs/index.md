@@ -1,6 +1,6 @@
 # RustDoc Coverage Report
 
-Commit: [834c6562eb2e21967513d6a97b6a9d2d17b0f7f0](https://github.com/conjure-cp/conjure-oxide/commit/834c6562eb2e21967513d6a97b6a9d2d17b0f7f0)
+Commit: [2d0db775762442d63b9bd7391d0d14bbdc99bffd](https://github.com/conjure-cp/conjure-oxide/commit/2d0db775762442d63b9bd7391d0d14bbdc99bffd)
 
 **conjure-cp:** 96% documented -- 55/57
 **conjure-cp-cli:** 51% documented -- 129/255
@@ -10,7 +10,7 @@ Commit: [834c6562eb2e21967513d6a97b6a9d2d17b0f7f0](https://github.com/conjure-cp
 **conjure-cp-essence-parser:** 20% documented -- 39/197
 **conjure-cp-lsp:** 0% documented -- 0/29
 **conjure-cp-rule-macros:** 50% documented -- 2/4
-**conjure-cp-rules:** 10% documented -- 4/40
+**conjure-cp-rules:** 10% documented -- 4/39
 **tree-sitter-essence:** 100% documented -- 3/3
 
 ## RustDoc coverage for `conjure-cp`
@@ -205,7 +205,6 @@ Commit: [834c6562eb2e21967513d6a97b6a9d2d17b0f7f0](https://github.com/conjure-cp
 | crates/conjure-cp-rules/src/types/int/sign_magnitude/representation.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-rules/src/types/matrix/array/representation.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-rules/src/types/matrix/components/representation.rs | ❌ 0% *(0/1)* |
-| crates/conjure-cp-rules/src/types/matrix/packed/representation.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-rules/src/types/mset/counts/representation.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-rules/src/types/mset/occurrence/representation.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-rules/src/types/mset/packed/representation.rs | ❌ 0% *(0/1)* |
