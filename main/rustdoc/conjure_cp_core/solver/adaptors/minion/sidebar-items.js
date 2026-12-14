@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["MinionValueOrder","MinionVariableOrder"],"struct":["Minion"]};
+window.SIDEBAR_ITEMS = {"enum":["MinionValueOrder","MinionVariableOrder"],"fn":["matching_too_large"],"struct":["Minion"]};
