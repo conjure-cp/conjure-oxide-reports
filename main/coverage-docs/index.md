@@ -1,10 +1,10 @@
 # RustDoc Coverage Report
 
-Commit: [2d0db775762442d63b9bd7391d0d14bbdc99bffd](https://github.com/conjure-cp/conjure-oxide/commit/2d0db775762442d63b9bd7391d0d14bbdc99bffd)
+Commit: [bba2220ec682b5caaf70cb57e8197b38cb23af5f](https://github.com/conjure-cp/conjure-oxide/commit/bba2220ec682b5caaf70cb57e8197b38cb23af5f)
 
 **conjure-cp:** 96% documented -- 55/57
 **conjure-cp-cli:** 51% documented -- 129/255
-**conjure-cp-core:** 54% documented -- 646/1196
+**conjure-cp-core:** 54% documented -- 657/1207
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
 **conjure-cp-essence-parser:** 20% documented -- 39/197
@@ -53,7 +53,6 @@ Commit: [2d0db775762442d63b9bd7391d0d14bbdc99bffd](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/representation/mod.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/representation/store.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/representation/util.rs | ❌ 0% *(0/3)* |
-| crates/conjure-cp-core/src/solver/adaptors/minion/mod.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/solver/adaptors/rustsat/mod.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/solver/adaptors/smt/mod.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/stats/mod.rs | ❌ 0% *(0/7)* |
@@ -78,19 +77,19 @@ Commit: [2d0db775762442d63b9bd7391d0d14bbdc99bffd](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/solver/adaptors/rustsat/backend.rs | ❌ 33% *(2/6)* |
 | crates/conjure-cp-core/src/representation/types.rs | ❌ 34% *(14/41)* |
 | crates/conjure-cp-core/src/solver/mod.rs | ❌ 35% *(15/43)* |
-| crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 39% *(12/31)* |
 | crates/conjure-cp-core/src/ast/sat_encoding.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/bug.rs | ❌ 43% *(3/7)* |
-| crates/conjure-cp-core/src/rule_engine/rewriter_common.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/settings.rs | ❌ 43% *(39/90)* |
+| crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 44% *(14/32)* |
 | crates/conjure-cp-core/src/stats/solver_stats.rs | ❌ 44% *(4/9)* |
 | crates/conjure-cp-core/src/ast/ac_operators.rs | ❌ 46% *(6/13)* |
 | crates/conjure-cp-core/src/ast/sat_decision.rs | ❌ 46% *(61/134)* |
-| crates/conjure-cp-core/src/ast/eval.rs | ❌ 50% *(11/22)* |
 | crates/conjure-cp-core/src/ast/symbol_table.rs | ❌ 50% *(1/2)* |
 | crates/conjure-cp-core/src/utils/combinatorics.rs | ❌ 50% *(5/10)* |
 | crates/conjure-cp-core/src/representation/errors.rs | ❌ 53% *(19/36)* |
+| crates/conjure-cp-core/src/rule_engine/rewriter_common.rs | ❌ 56% *(5/9)* |
 | crates/conjure-cp-core/src/rule_engine/resolve_rules.rs | ❌ 57% *(4/7)* |
+| crates/conjure-cp-core/src/ast/eval.rs | ❌ 58% *(15/26)* |
 | crates/conjure-cp-core/src/rule_engine/rule.rs | ❌ 58% *(18/31)* |
 | crates/conjure-cp-core/src/ast/model.rs | ❌ 63% *(5/8)* |
 | crates/conjure-cp-core/src/solver/states.rs | ❌ 64% *(7/11)* |
@@ -111,7 +110,7 @@ Commit: [2d0db775762442d63b9bd7391d0d14bbdc99bffd](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/categories.rs | ❌ 89% *(8/9)* |
 | crates/conjure-cp-core/src/representation/legacy.rs | ✅ 90% *(9/10)* |
 | crates/conjure-cp-core/src/ast/serde.rs | ✅ 91% *(10/11)* |
-| crates/conjure-cp-core/src/ast/expressions.rs | ✅ 95% *(123/129)* |
+| crates/conjure-cp-core/src/ast/expressions.rs | ✅ 94% *(124/132)* |
 | crates/conjure-cp-core/src/ast/assertions.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/domains/ground.rs | ✅ 100% *(17/17)* |
 | crates/conjure-cp-core/src/ast/expression_arena.rs | ✅ 100% *(2/2)* |
@@ -127,6 +126,7 @@ Commit: [2d0db775762442d63b9bd7391d0d14bbdc99bffd](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/representation/uniform.rs | ✅ 100% *(2/2)* |
 | crates/conjure-cp-core/src/rule_engine/rewrite.rs | ✅ 100% *(1/1)* |
 | crates/conjure-cp-core/src/rule_engine/rule_set.rs | ✅ 100% *(2/2)* |
+| crates/conjure-cp-core/src/solver/adaptors/minion/mod.rs | ✅ 100% *(2/2)* |
 | crates/conjure-cp-core/src/solver/adaptors/mod.rs | ✅ 100% *(1/1)* |
 | crates/conjure-cp-core/src/solver/adaptors/rustsat/adaptor.rs | ✅ 100% *(2/2)* |
 | crates/conjure-cp-core/src/solver/adaptors/smt/adaptor.rs | ✅ 100% *(2/2)* |
