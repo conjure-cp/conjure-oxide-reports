@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-f5667dcd.js";
+            window.path_to_searchindex_js = "searchindex-1f5ba997.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-be5c4f13.js"></script>
+        <script src="toc-69463172.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -506,6 +506,56 @@ We still get all four solutions. A computed expression needs a finite
 scalar domain and cannot depend on a <code>findAux</code> variable.</p>
 <h3 id="sat-solver"><a class="header" href="#sat-solver">SAT Solver</a></h3>
 <p>Use <code>--solver sat</code> and select a compiled backend with <code>--sat-backend cadical</code> or <code>--sat-backend batsat</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="collection-comprehensions"><a class="header" href="#collection-comprehensions">Collection comprehensions</a></h1>
+<p>Suppose we have <code>letting xs be [2,1,2]</code>. We can use the same generator to
+build four different collections.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Comprehension</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>[x | x &lt;- xs]</code></td><td><code>[2,1,2]</code></td></tr>
+<tr><td><code>{x | x &lt;- xs}</code></td><td><code>{1,2}</code></td></tr>
+<tr><td><code>mset(x | x &lt;- xs)</code></td><td><code>mset(1,2,2)</code></td></tr>
+<tr><td><code>sequence(x | x &lt;- xs)</code></td><td><code>sequence(2,1,2)</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The set contains one copy of each value. The multiset keeps both copies
+of 2. The matrix and the sequence also keep the order.</p>
+<p>For a function we generate a pair for each mapping. We can also use
+the arrow notation we use in function literals. These two lettings
+give us the same function.</p>
+<pre><code class="language-essence">letting f be function((i,i*i) | i : int(1..3))
+letting g be function(i --&gt; i*i | i : int(1..3))
+</code></pre>
+<p>For a relation we generate a tuple for each row. We can use the whole
+tuple if we already have one.</p>
+<pre><code class="language-essence">letting pairs be [(1,2),(2,3),(1,2)]
+letting r be relation(p | p &lt;- pairs)
+letting converse be relation((y,x) | (x,y) &lt;- pairs)
+</code></pre>
+<p>For a partition we generate a set for each part. For a permutation we
+generate a tuple for each cycle.</p>
+<pre><code class="language-essence">letting p be partition({i,i+1} | i : int(1,3))
+letting q be permutation((i,i+1) | i : int(1,3))
+</code></pre>
+<p>We can use a local <code>letting</code> in any comprehension. Its name is in scope
+in the qualifiers that follow it and in the result. For example, we can
+use <code>square</code> both in the guard and in the mapping.</p>
+<pre><code class="language-essence">letting squares be function(i --&gt; square |
+    i : int(1..5), letting square be i*i, square &lt; 10)
+</code></pre>
+<p>This gives us <code>function(1 --&gt; 1, 2 --&gt; 4, 3 --&gt; 9)</code>.</p>
+<p>Guards work as in matrix comprehensions. When we iterate over a sequence,
+we get pairs of positions and values. The positions start at 1 and count
+only the entries we kept.</p>
+<pre><code class="language-essence">letting odds be sequence(i | i : int(1..5), i % 2 = 1)
+letting indexed be [(j,v) | (j,v) &lt;- odds]
+</code></pre>
+<p>Here <code>indexed</code> is <code>[(1,1),(2,3),(3,5)]</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="logging"><a class="header" href="#logging">Logging</a></h1>
 <p><strong>This document is a work in progress - for a full list of logging options,
