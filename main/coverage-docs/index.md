@@ -1,10 +1,10 @@
 # RustDoc Coverage Report
 
-Commit: [f4b79fd2c0952a743059f641a9a6332517a8620d](https://github.com/conjure-cp/conjure-oxide/commit/f4b79fd2c0952a743059f641a9a6332517a8620d)
+Commit: [0abde270e2e2ef805f62eb1969f34704357a35a2](https://github.com/conjure-cp/conjure-oxide/commit/0abde270e2e2ef805f62eb1969f34704357a35a2)
 
 **conjure-cp:** 96% documented -- 55/57
 **conjure-cp-cli:** 51% documented -- 131/257
-**conjure-cp-core:** 55% documented -- 679/1230
+**conjure-cp-core:** 55% documented -- 680/1231
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
 **conjure-cp-essence-parser:** 20% documented -- 39/197
@@ -117,7 +117,7 @@ Commit: [f4b79fd2c0952a743059f641a9a6332517a8620d](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/domains/ground.rs | ✅ 100% *(17/17)* |
 | crates/conjure-cp-core/src/ast/expression_arena.rs | ✅ 100% *(2/2)* |
 | crates/conjure-cp-core/src/ast/integer_arithmetic.rs | ✅ 100% *(2/2)* |
-| crates/conjure-cp-core/src/ast/matrix.rs | ✅ 100% *(26/26)* |
+| crates/conjure-cp-core/src/ast/matrix.rs | ✅ 100% *(27/27)* |
 | crates/conjure-cp-core/src/ast/metadata.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/moo.rs | ✅ 100% *(1/1)* |
 | crates/conjure-cp-core/src/ast/name.rs | ✅ 100% *(6/6)* |
