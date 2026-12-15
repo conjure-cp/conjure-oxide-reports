@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-a01b886d.js";
+            window.path_to_searchindex_js = "searchindex-4457a2ee.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-69463172.js"></script>
@@ -1472,7 +1472,7 @@ fn optimisations_enabled() -&gt; bool { ... }
 <ol>
 <li>The project is built and tested using instrumentation based coverage.</li>
 <li>Grcov is used to aggregate these reports into <code>lcov.info</code> and <code>html</code> formats.</li>
-<li>The <code>lcov.info</code> file can be used with the <code>lcov</code> command to generate summaries and get coverage information. CI publishes the four line and branch totals in <code>coverage-totals.txt</code> for the PR coverage comments.</li>
+<li>The <code>lcov.info</code> file can be used with the <code>lcov</code> command to generate summaries and get coverage information. CI publishes the four line and branch totals in <code>coverage-totals.txt</code> for the shared PR comment.</li>
 </ol>
 <p><strong>Reading:</strong></p>
 <ol>
@@ -5570,12 +5570,15 @@ fn {test_name}() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {{
 install the matching LLVM tools with <code>rustup component add llvm-tools-preview --toolchain nightly</code>.
 Run <code>./tools/coverage.sh --branch</code> and open <code>target/branch-coverage/html/index.html</code>.
 The HTML report shows execution counts for each branch outcome.
-Use <code>target/branch-coverage/lcov.info</code> for editors that support LCOV.
-Code coverage and RustDoc coverage share one pull request comment. The tables
-compare line coverage, branch coverage, and the percentage of documented items
-against main. The changed-line report is
-available alongside the branch report when <code>diff-cover</code> is installed. The PR
-comment also shows how many branch outcomes on added or modified lines were taken.</p>
+Use <code>target/branch-coverage/lcov.info</code> for editors that support LCOV.</p>
+<p>Conjure Bot updates one pull request comment as reports for the current commit
+arrive. It lists code coverage first, RustDoc coverage second, and the book
+preview last, omitting any reports that aren’t available. If the bot assigned
+the PR to its author, the assignment note appears below the reports.</p>
+<p>The tables compare line coverage, branch coverage, and the percentage of
+documented items against main. The changed-line report is available alongside
+the branch report when <code>diff-cover</code> is installed. The PR comment also shows how
+many branch outcomes on added or modified lines were taken.</p>
 <p>The RustDoc diff percentage counts documented items among the source-defined
 public items touched by the PR. Changes to an item’s declaration, body, or
 attached documentation count, including removal of its documentation. A change to
