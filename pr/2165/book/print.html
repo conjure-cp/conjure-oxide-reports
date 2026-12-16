@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-ae0d8c52.js";
+            window.path_to_searchindex_js = "searchindex-bd363ce4.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-46cdc03a.js"></script>
+        <script src="toc-b15151c0.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -570,6 +570,38 @@ only the entries we kept.</p>
 letting indexed be [(j,v) | (j,v) &lt;- odds]
 </code></pre>
 <p>Here <code>indexed</code> is <code>[(1,1),(2,3),(3,5)]</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="matrix-slices"><a class="header" href="#matrix-slices">Matrix slices</a></h1>
+<p>Suppose the indices of a matrix are -2, 0, 3 and 5.</p>
+<pre><code class="language-essence">letting m be [10,20,30,40; int(-2,0,3,5)]
+letting a be m[0..4]
+</code></pre>
+<p>What is <code>a[3]</code>? We keep the indices of <code>m</code> that are between 0 and 4,
+including the endpoints. These are 0 and 3, so <code>a[3]</code> is 30.
+There is no entry at index 1.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Slice</th><th>Value</th></tr>
+</thead>
+<tbody>
+<tr><td><code>m[0..4]</code></td><td><code>[20,30; int(0,3)]</code></td></tr>
+<tr><td><code>m[..0]</code></td><td><code>[10,20; int(-2,0)]</code></td></tr>
+<tr><td><code>m[3..]</code></td><td><code>[30,40; int(3,5)]</code></td></tr>
+<tr><td><code>m[..]</code></td><td><code>m</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The bounds need not occur in the index domain. For example, <code>m[1..2]</code>
+is empty and <code>sum(m[1..2])</code> is 0.</p>
+<p>We can mix indices and ranges. In <code>x[i,2..5]</code> we select row <code>i</code> and
+keep the columns whose indices lie between 2 and 5. If row <code>i</code> does
+not exist, the slice is undefined. If the row exists but has no such
+columns, the slice is empty.</p>
+<p>A range with a bound requires an integer axis. The bounds can depend
+on parameters. Oxide does not currently support bounds that depend
+on decision variables. A single index such as <code>i</code> above can be a
+decision variable.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="logging"><a class="header" href="#logging">Logging</a></h1>
 <p><strong>This document is a work in progress - for a full list of logging options,
@@ -1486,7 +1518,7 @@ fn optimisations_enabled() -&gt; bool { ... }
 <ol>
 <li>The project is built and tested using instrumentation based coverage.</li>
 <li>Grcov is used to aggregate these reports into <code>lcov.info</code> and <code>html</code> formats.</li>
-<li>The <code>lcov.info</code> file can be used with the <code>lcov</code> command to generate summaries and get coverage information. CI publishes the four line and branch totals in <code>coverage-totals.txt</code> for the PR coverage comments.</li>
+<li>The <code>lcov.info</code> file can be used with the <code>lcov</code> command to generate summaries and get coverage information. CI publishes the four line and branch totals in <code>coverage-totals.txt</code> for the shared PR comment.</li>
 </ol>
 <p><strong>Reading:</strong></p>
 <ol>
@@ -1812,20 +1844,36 @@ authors: Edward Lowe
 created: 21-12-25
 ---- -->
 <h1 id="flatten"><a class="header" href="#flatten">Flatten</a></h1>
-<h2 id="usage-in-essence"><a class="header" href="#usage-in-essence">Usage in Essence</a></h2>
-<p>With one argument, <code>flatten(M)</code> returns a one-dimensional matrix containing all the elements of the input matrix.</p>
-<p>With two arguments, <code>flatten(n,M)</code> the first n+1 dimensions are flattened into one dimension.</p>
-<blockquote class="blockquote-tag blockquote-tag-warning">
-<p class="blockquote-tag-title"><svg viewbox="0 0 16 16" width="18" height="18"><path d="M6.457 1.047c.659-1.234 2.427-1.234 3.086 0l6.082 11.378A1.75 1.75 0 0 1 14.082 15H1.918a1.75 1.75 0 0 1-1.543-2.575Zm1.763.707a.25.25 0 0 0-.44 0L1.698 13.132a.25.25 0 0 0 .22.368h12.164a.25.25 0 0 0 .22-.368Zm.53 3.996v2.5a.75.75 0 0 1-1.5 0v-2.5a.75.75 0 0 1 1.5 0ZM9 11a1 1 0 1 1-2 0 1 1 0 0 1 2 0Z"></path></svg>Warning</p>
-<p><code>flatten(n,M)</code> has not yet been implemented.</p>
-</blockquote>
-<h2 id="expression-variant"><a class="header" href="#expression-variant">Expression variant</a></h2>
-<p>The <code>Flatten</code> variant of <code>Expression</code> in the AST has structure defined as:</p>
-<pre><code>Flatten(Metadata, Option&lt;Moo&lt;Expression&gt;&gt;, Moo&lt;Expression&gt;)
+<p>Suppose we have the following matrix.</p>
+<pre><code class="language-essence">letting m be [10,20,30,40; int(-2,0,3,5)]
+letting a be m[0..4]
 </code></pre>
-<p>The return type and domain of <code>Flatten</code> is a matrix of the innermost elements of the flattened matrix’s return type or domain. This has not yet been implemented in the case where the dimensions to flatten are provided.</p>
-<h2 id="flatten-rule"><a class="header" href="#flatten-rule">flatten rule</a></h2>
-<p>The flatten rule in <a href="https://github.com/conjure-cp/conjure-oxide/blob/7c0a88d8de7af41758b2020e93662db3a952ddeb/crates/conjure-cp-rules/src/matrix/flatten.rs">crates/conjure-cp-rules/src/matrix/flatten.rs</a> turns flatten expressions containing atomic matrix expressions into a flat matrix literal.</p>
+<p>The slice keeps indices 0 and 3. <code>flatten(a)</code> gives us <code>[20,30]</code>, so
+<code>a[3]</code> and <code>flatten(a)[2]</code> both give us 30. This is useful even when we
+start with a one-dimensional matrix.</p>
+<h2 id="how-many-dimensions-do-we-flatten"><a class="header" href="#how-many-dimensions-do-we-flatten">How many dimensions do we flatten?</a></h2>
+<p><code>flatten(m)</code> puts all the entries into a single list in row-major order.
+The last index varies fastest.</p>
+<p><code>flatten(0,m)</code> gives us <code>m</code> with its original indices. For positive <code>n</code>,
+<code>flatten(n,m)</code> combines the first <code>n+1</code> dimensions into one. We number
+the resulting entries from 1 and keep the indices of the remaining dimensions.</p>
+<pre><code class="language-essence">letting t be [[[1,2; int(4..5)], [3,4; int(4..5)]]]
+letting rows be flatten(1,t)
+</code></pre>
+<p>Here <code>rows[2,4]</code> is 3. We can sum a row with <code>sum(rows[2,..])</code>.
+To sum all four entries, we can use <code>sum(flatten(t))</code> or
+<code>sum(flatten(2,t))</code>. A depth of 3 would require a fourth dimension.</p>
+<h2 id="in-oxide"><a class="header" href="#in-oxide">In Oxide</a></h2>
+<p>The optional expression in <code>Flatten(Metadata, Option&lt;Moo&lt;Expression&gt;&gt;, Moo&lt;Expression&gt;)</code>
+holds the depth. The parser accepts an integer literal here.
+<code>Expression::domain_of</code> computes the size of the new index domain from
+the dimensions we combine.</p>
+<p><code>flatten_matrix_literal</code> collects the entries of a literal and
+<code>flatten_matrix_components</code> reads the entries of a represented matrix.
+Both pass the entries to <code>rebuild_flattened</code> in
+<code>crates/conjure-cp-rules/src/types/matrix/flatten.rs</code>.
+For a partial flatten we use the result domain to rebuild the rows.
+This also tells us how many empty rows to keep when there are no entries.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="coding-resources-and-conventions"><a href="#coding-resources-and-conventions" class="header">Coding Resources and Conventions</a></h1>
 <div style="break-before: page; page-break-before: always;"></div>
@@ -5584,12 +5632,15 @@ fn {test_name}() -&gt; Result&lt;(), Box&lt;dyn Error&gt;&gt; {{
 install the matching LLVM tools with <code>rustup component add llvm-tools-preview --toolchain nightly</code>.
 Run <code>./tools/coverage.sh --branch</code> and open <code>target/branch-coverage/html/index.html</code>.
 The HTML report shows execution counts for each branch outcome.
-Use <code>target/branch-coverage/lcov.info</code> for editors that support LCOV.
-Code coverage and RustDoc coverage share one pull request comment. The tables
-compare line coverage, branch coverage, and the percentage of documented items
-against main. The changed-line report is
-available alongside the branch report when <code>diff-cover</code> is installed. The PR
-comment also shows how many branch outcomes on added or modified lines were taken.</p>
+Use <code>target/branch-coverage/lcov.info</code> for editors that support LCOV.</p>
+<p>Conjure Bot updates one pull request comment as reports for the current commit
+arrive. It lists code coverage first, RustDoc coverage second, and the book
+preview last, omitting any reports that aren’t available. If the bot assigned
+the PR to its author, the assignment note appears below the reports.</p>
+<p>The tables compare line coverage, branch coverage, and the percentage of
+documented items against main. The changed-line report is available alongside
+the branch report when <code>diff-cover</code> is installed. The PR comment also shows how
+many branch outcomes on added or modified lines were taken.</p>
 <p>The RustDoc diff percentage counts documented items among the source-defined
 public items touched by the PR. Changes to an item’s declaration, body, or
 attached documentation count, including removal of its documentation. A change to
