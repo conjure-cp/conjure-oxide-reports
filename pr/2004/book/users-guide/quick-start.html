@@ -37,10 +37,10 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-da755e09.js";
+            window.path_to_searchindex_js = "../searchindex-56e372c1.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="../toc-25cab0ed.js"></script>
+        <script src="../toc-1f70df09.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -179,44 +179,38 @@
                         <h1 id="quick-start-guide-to-running-your-first-essence-model"><a class="header" href="#quick-start-guide-to-running-your-first-essence-model">Quick Start Guide to Running your first Essence Model</a></h1>
 <p>This guide walks you through running your first Essence model with Conjure Oxide.</p>
 <h2 id="your-first-problem"><a class="header" href="#your-first-problem">Your First Problem</a></h2>
+<p>Once you have gone through the <a href="installation.html">installation</a> process and got Conjure Oxide on your computer you can solve your first problem.</p>
+<p>Suppose you want to find two numbers <code>x</code> and <code>y</code> so that they add up to 15 and the difference between them is 3. The mathematicians will immediately reach for their simultaneous equations and start doing arithmetic.</p>
+<p>\[ x + y = 15 \]
+\[ x - y = 3 \]</p>
+<p>We, however, take the lazier approach.</p>
 <p>Create a file called <code>my_problem.essence</code> with the following content:</p>
-<pre><code class="language-essence">find x : int(1..3)
-find y : int(2..5)
+<pre><code class="language-essence">find x : int(1..20)
+find y : int(2..20)
 
-such that x &gt; y
+such that x + y = 15,
+          x - y = 3
 </code></pre>
-<p>If you are curious about more complex models, you can check out the models that we use to test Conjure Oxide, available in the <code>test-suite/tests/integration</code> directory of the repository.</p>
-<h2 id="running-with-different-solvers"><a class="header" href="#running-with-different-solvers">Running with Different Solvers</a></h2>
-<p><code>--solver</code> takes <code>minion</code>, <code>sat</code>, or <code>z3</code>.</p>
-<p>How a model is <em>expressed</em> for the chosen solver is separate from which solver it is. SAT has no
-integers, so each integer variable is encoded into Booleans as <code>int_log</code>, <code>int_direct</code> or
-<code>int_order</code>; Z3 has integers but two theories to hold them in, <code>lia</code> or <code>bv</code>. Both are
-representation choices made per declaration, exactly like choosing <code>occurrence</code> or <code>explicit</code> for a
-set, and both are steered with <code>--heuristic</code> (see the modelling-choices guide). Variables in
-different encodings are channelled together automatically where a constraint needs them to agree.</p>
-<h3 id="sat-solver"><a class="header" href="#sat-solver">SAT Solver</a></h3>
-<pre><code class="language-bash">cargo run -- solve --solver sat my_problem.essence
+<p>In your terminal run this command:</p>
+<pre><code class="language-bash">$ conjure-oxide solve my_problem.essence
 </code></pre>
-<h3 id="z3-smt"><a class="header" href="#z3-smt">Z3 (SMT)</a></h3>
-<pre><code class="language-bash">cargo run -- solve --solver z3 my_problem.essence
+<p><strong>Expected output:</strong></p>
+<pre><code>$ Solution: 000001
+language Essence 1.3
+
+letting x be 9
+letting y be 6
 </code></pre>
-<h3 id="minion-solver"><a class="header" href="#minion-solver">Minion Solver</a></h3>
-<pre><code class="language-bash">cargo run -- solve --solver minion my_problem.essence
+<p>We see that this indeed satisfies our constraints with \[ 9 + 6 = 15 \] and \[9 - 6 = 3\]</p>
+<h2 id="understanding-the-structure-of-the-problem-specification"><a class="header" href="#understanding-the-structure-of-the-problem-specification">Understanding the structure of the problem specification</a></h2>
+<p>The first two lines are where we declare our <em>decision variables</em>. These are the things which we want to find.</p>
+<p>These are declared as:</p>
+<pre><code>find &lt;name&gt; : &lt;domain&gt;
 </code></pre>
-<p><strong>Expected output for both solvers:</strong></p>
-<pre><code class="language-json">Solutions:
-[
-  {
-    "x": {
-      "Int": 3
-    },
-    "y": {
-      "Int": 2
-    }
-  }
-]
-</code></pre>
-<h2 id="understanding-what-happened"><a class="header" href="#understanding-what-happened">Understanding What Happened</a></h2>
+<p>Where the domain tells Conjure Oxide what type and specifically what values the variable could possibly take on.</p>
+<p>The last statement contains our constraints as a comma-separated list of boolean expressions.</p>
+<p>The goal of Conjure Oxide is to give you values for all of your decision variables, within the allowed domains, that also make all of the boolean expressions evaluate to true.</p>
+<h2 id="understanding-what-conjure-oxide-did"><a class="header" href="#understanding-what-conjure-oxide-did">Understanding What Conjure Oxide did</a></h2>
 <p>Conjure Oxide transformed your high-level Essence model through several steps:</p>
 <ol>
 <li><strong>Parsing</strong> - Your Essence file was parsed into an internal AST</li>
@@ -225,8 +219,143 @@ different encodings are channelled together automatically where a constraint nee
 <li><strong>Solution Extraction</strong> - The solver’s output was converted back to Essence format</li>
 </ol>
 <p>Want to see exactly what rules were applied? Check out the <a href="command-line-guide/logging.html">Logging guide</a>.</p>
-<h2 id="functional-programming-style"><a class="header" href="#functional-programming-style">Functional Programming Style</a></h2>
-<p>For developers who come from programming languages like Scala or Haskell, or those who favour a functional programming style, we have a <a href="../developers-guide/resources-conventions/functional-rust.html">Functional Rust</a> guide that you might find useful.</p>
+<p>If you are curious about more complex models, you can check out the models that we use to test Conjure Oxide, available in the <code>test-suite/tests/exhaustive</code> directory of the repository.</p>
+<h2 id="counting-occurrences"><a class="header" href="#counting-occurrences">Counting occurrences</a></h2>
+<p>Suppose we want exactly two threes and one five in a matrix of four integers.</p>
+<pre><code class="language-essence">find xs : matrix indexed by [int(1..4)] of int(1..6)
+such that globalCardinality(xs, function(3 --&gt; 2, 5 --&gt; 1))
+</code></pre>
+<p>The remaining entry can be 1, 2, 4 or 6. The function gives a non-negative count
+for each value we want to constrain. Use <code>atLeast</code> or <code>atMost</code> with the same
+arguments for lower or upper bounds. List each key once.</p>
+<p>The counts themselves can be decision variables. In a magic sequence, the entry
+at position <code>i</code> tells us how often <code>i</code> occurs in the sequence.</p>
+<pre><code class="language-essence">letting n be 7
+find x : matrix indexed by [int(0..n-1)] of int(0..n-1)
+such that globalCardinality(x, function(i --&gt; x[i] | i : int(0..n-1)))
+</code></pre>
+<h3 id="updating-older-models"><a class="header" href="#updating-older-models">Updating older models</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Old spelling</th><th>Write instead</th></tr>
+</thead>
+<tbody>
+<tr><td><code>gcc(xs, [3,5], [2,1])</code> or <code>gccweak(xs, [3,5], [2,1])</code></td><td><code>globalCardinality(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
+<tr><td><code>atleast(xs, [2,1], [3,5])</code></td><td><code>atLeast(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
+<tr><td><code>atmost(xs, [2,1], [3,5])</code></td><td><code>atMost(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
+<tr><td><code>allDiff(xs)</code></td><td><code>allDifferent(xs)</code></td></tr>
+<tr><td><code>allDiffExcept(xs, 0)</code></td><td><code>allDifferentExcept(xs, 0)</code></td></tr>
+<tr><td><code>negative_table(xs, rows)</code></td><td><code>negativeTable(xs, rows)</code></td></tr>
+<tr><td><code>catchUndef(e, d)</code></td><td><code>catchUndefined(e, d)</code></td></tr>
+<tr><td><code>xs &lt;lex ys</code> or <code>xs &lt;=lex ys</code></td><td><code>xs &lt; ys</code> or <code>xs &lt;= ys</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Matrix comparisons use lexicographic order. The same change applies to <code>&gt;</code> and <code>&gt;=</code>.</p>
+<h2 id="enums-and-matrices-in-simplified-json"><a class="header" href="#enums-and-matrices-in-simplified-json">Enums and matrices in simplified JSON</a></h2>
+<p>Suppose we have the following model in <code>costs.essence</code>.</p>
+<pre><code class="language-essence">letting Colour be new type enum {Red, Green}
+given costs : matrix indexed by [Colour] of int(1..9)
+find x : Colour
+such that costs[x] = 3
+</code></pre>
+<p>We can give the costs in <code>costs.json</code> using the names of the colours as keys.</p>
+<pre><code class="language-json">{"costs":{"Green":5,"Red":3}}
+</code></pre>
+<pre><code class="language-bash">conjure-oxide --solver minion solve --output-format=json costs.essence costs.json
+</code></pre>
+<p>This gives <code>[{"x":"Red"}]</code>. We could equally have used <code>{"costs":[3,5]}</code>.
+The first entry is for <code>Red</code> as it comes first in the declaration of <code>Colour</code>.</p>
+<p>On input we accept either an array in index order or an object with a key for
+each index. On output we use an array for a single contiguous range of integers.
+For other index domains we use an object, as we do for functions.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Index domain</th><th>JSON output</th><th>Also accepted on input</th></tr>
+</thead>
+<tbody>
+<tr><td><code>int(-1..0)</code></td><td><code>[3,5]</code></td><td><code>{"-1":3,"0":5}</code></td></tr>
+<tr><td><code>int(2,10)</code></td><td><code>{"2":3,"10":5}</code></td><td><code>[3,5]</code></td></tr>
+<tr><td><code>bool</code></td><td><code>{"false":3,"true":5}</code></td><td><code>[3,5]</code></td></tr>
+<tr><td><code>Colour</code></td><td><code>{"Red":3,"Green":5}</code></td><td><code>[3,5]</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>We make this choice independently for each dimension. For example, a matrix
+indexed by <code>[Colour, int(0..1)]</code> might give <code>{"Red":[3,5],"Green":[4,6]}</code>.</p>
+<p>We can also leave the choice of colours to the parameter file. Replace
+the first line of the model with <code>given Colour new type enum</code>. In an
+Essence parameter file we write <code>letting Colour be new type enum {Red, Green}</code>.
+The corresponding JSON parameter file is</p>
+<pre><code class="language-json">{"Colour":["Red","Green"],"costs":{"Red":3,"Green":5}}
+</code></pre>
+<p>For an unnamed type, e.g. <code>letting U be new type of size 2</code>, we use the same
+names as in an Essence solution, <code>"U_1"</code> and <code>"U_2"</code>. This also applies to
+function keys and matrix indices.</p>
+<h2 id="running-with-different-solvers"><a class="header" href="#running-with-different-solvers">Running with Different Solvers</a></h2>
+<p><code>--solver</code> takes <code>minion</code>, <code>sat</code>, or <code>z3</code>.</p>
+<p>How a model is <em>expressed</em> for the chosen solver is separate from which solver it is. SAT has no
+integers, so each integer variable is encoded into Booleans as <code>direct</code>, <code>order</code>, or one of four
+binary forms – <code>twos_complement</code>, <code>sign_magnitude</code>, <code>offset</code> (the distance from the domain minimum)
+or <code>rank</code> (the position among the allowed values); Z3 has integers but two theories to hold them in, <code>lia</code> or <code>bv</code>. Both are
+representation choices made per declaration, exactly like choosing <code>occurrence</code> or <code>explicit</code> for a
+set, and both are steered with <code>--heuristic</code> (see the modelling-choices guide). Variables in
+different encodings are channelled together automatically where a constraint needs them to agree.</p>
+<h3 id="choosing-a-representation-in-the-model"><a class="header" href="#choosing-a-representation-in-the-model">Choosing a representation in the model</a></h3>
+<p>Any domain can carry a representation preference, written as an attribute straight after the
+domain’s first word. Oxide uses the preferred representation when it applies to the declaration.
+Otherwise the heuristic chooses from the available representations.</p>
+<pre><code class="language-essence">find a : int(representation order, 1..4)
+find s : set (representation occurrence) of int(1..9)
+find m : matrix (representation components) indexed by [int(1..3)] of bool
+find t : tuple (representation components, int(1..3), bool)
+find r : record (representation packed) {x: int(1..3), y: bool}
+find f : function (representation explicit, total) int(1..3) --&gt; int(1..3)
+</code></pre>
+<p><code>int</code> and <code>tuple</code> put the preference first inside their parentheses, because those already hold the
+ranges or the member domains. Like <code>int()</code>, <code>int(representation order)</code> is empty. Use
+<code>int(representation order, ..)</code> for the unbounded domain, as in <code>int</code> or <code>int(..)</code>. Every other
+domain keeps it in the attribute list that follows the keyword (<code>matrix</code>, <code>record</code> and <code>variant</code>
+take it as their only attribute). The interactive heuristic (<code>-hi</code>) prints each option in this
+syntax, so a choice you make at the prompt can be pasted into the model to make it permanent.</p>
+<h3 id="uniform-representation-choices"><a class="header" href="#uniform-representation-choices">Uniform representation choices</a></h3>
+<p>Use <code>--channelling uniform</code> to choose one representation kind for each type family throughout
+one model. All integers use the same encoding regardless of their bounds; all sets use the same
+layout regardless of their element domains. Nested representation variables follow the same
+policy. Matrix layout and integer encoding are separate choices.</p>
+<pre><code class="language-bash">cargo run -- solve --solver sat --channelling uniform --heuristic i my_problem.essence
+</code></pre>
+<p>The interactive heuristic prompts once for each undecided type family. An incompatible domain is reported
+rather than silently switching representation. <code>--channelling no</code> keeps the existing policy of
+one representation per variable, and <code>yes</code> permits multiple channelled representations.</p>
+<p>Exhaustive-test configurations can use <code>channelling = "uniform"</code> with <code>heuristic = "x"</code> to
+exercise the available combinations without choosing independently for each integer variable.</p>
+<h3 id="branching-order-with-minion"><a class="header" href="#branching-order-with-minion">Branching order with Minion</a></h3>
+<p>Use <code>branching on</code> to put some finds first in the search order.</p>
+<pre><code class="language-essence">find x, y : bool
+branching on [y]
+</code></pre>
+<p>With <code>--minion-varorder static</code>, Minion branches on <code>y</code> first and then on <code>x</code>.
+Asking for all solutions gives all four assignments. An empty list leaves
+both finds in the search.</p>
+<p>Change <code>find x, y : bool</code> to two declarations to enumerate only <code>y</code>.</p>
+<pre><code class="language-essence">findAux x : bool
+find y : bool
+branching on [y]
+</code></pre>
+<p>This gives two solutions. Minion finds one value of <code>x</code> for each value of <code>y</code>.</p>
+<p>We can branch on an expression as well. For example, to try values for
+the second entry of a matrix first, we can write</p>
+<pre><code class="language-essence">find x : matrix indexed by [int(1..2)] of bool
+branching on [x[2]]
+</code></pre>
+<p>With static variable ordering the first two solutions have <code>x[2] = false</code>.
+We still get all four solutions. A computed expression needs a finite
+scalar domain and cannot depend on a <code>findAux</code> variable.</p>
+<h3 id="sat-solver"><a class="header" href="#sat-solver">SAT Solver</a></h3>
+<p>Use <code>--solver sat</code> and select a compiled backend with <code>--sat-backend cadical</code> or <code>--sat-backend batsat</code>.</p>
 
                     </main>
 
@@ -236,7 +365,7 @@ different encodings are channelled together automatically where a constraint nee
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                             </a>
 
-                            <a rel="next prefetch" href="../users-guide/command-line-guide/logging.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="../users-guide/comprehensions.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -250,7 +379,7 @@ different encodings are channelled together automatically where a constraint nee
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
                     </a>
 
-                    <a rel="next prefetch" href="../users-guide/command-line-guide/logging.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="../users-guide/comprehensions.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -275,7 +404,7 @@ different encodings are channelled together automatically where a constraint nee
         <script src="../searcher-09f2665d.js"></script>
 
         <script src="../clipboard-1626706a.min.js"></script>
-        <script src="../highlight-f33deea9.js"></script>
+        <script src="../highlight-b5cb1ad1.js"></script>
         <script src="../book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
