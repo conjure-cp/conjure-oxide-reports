@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-8a8916c3.js";
+            window.path_to_searchindex_js = "searchindex-5f98cd62.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-d30021c6.js"></script>
@@ -384,7 +384,25 @@ at position <code>i</code> tells us how often <code>i</code> occurs in the seque
 find x : matrix indexed by [int(0..n-1)] of int(0..n-1)
 such that globalCardinality(x, function(i --&gt; x[i] | i : int(0..n-1)))
 </code></pre>
-<h3 id="updating-older-models"><a class="header" href="#updating-older-models">Updating older models</a></h3>
+<h2 id="matching-part-of-a-row"><a class="header" href="#matching-part-of-a-row">Matching part of a row</a></h2>
+<p>Suppose we want either <code>x = 2</code> and <code>z = 4</code>, or <code>y = 5</code>. We can give
+<code>shortTable</code> a set of partial functions, one for each alternative.</p>
+<pre><code class="language-essence">find x, y, z : int(1..5)
+such that
+    shortTable(sequence(x,y,z), {
+        function(1 --&gt; 2, 3 --&gt; 4),
+        function(2 --&gt; 5)
+    })
+</code></pre>
+<p>Each function maps positions, starting at 1, to the required values.
+The positions must be known when we generate the solver model. The
+values can be decision variables.
+The first row leaves position 2 unconstrained. The second leaves positions
+1 and 3 unconstrained. An empty function matches every input, whereas
+an empty set of rows matches none.</p>
+<p>We can also supply the rows as a parameter of domain
+<code>set of function int(1..3) --&gt; int(1..5)</code>.</p>
+<h2 id="updating-older-models"><a class="header" href="#updating-older-models">Updating older models</a></h2>
 <div class="table-wrapper">
 <table>
 <thead>
@@ -394,6 +412,7 @@ such that globalCardinality(x, function(i --&gt; x[i] | i : int(0..n-1)))
 <tr><td><code>gcc(xs, [3,5], [2,1])</code> or <code>gccweak(xs, [3,5], [2,1])</code></td><td><code>globalCardinality(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
 <tr><td><code>atleast(xs, [2,1], [3,5])</code></td><td><code>atLeast(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
 <tr><td><code>atmost(xs, [2,1], [3,5])</code></td><td><code>atMost(xs, function(3 --&gt; 2, 5 --&gt; 1))</code></td></tr>
+<tr><td><code>shortTable(xs, {{(1,2),(3,4)}})</code></td><td><code>shortTable(xs, {function(1 --&gt; 2, 3 --&gt; 4)})</code></td></tr>
 <tr><td><code>allDiff(xs)</code></td><td><code>allDifferent(xs)</code></td></tr>
 <tr><td><code>allDiffExcept(xs, 0)</code></td><td><code>allDifferentExcept(xs, 0)</code></td></tr>
 <tr><td><code>negative_table(xs, rows)</code></td><td><code>negativeTable(xs, rows)</code></td></tr>
