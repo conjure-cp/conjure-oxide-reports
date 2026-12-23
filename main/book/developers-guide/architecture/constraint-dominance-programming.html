@@ -37,7 +37,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../../searchindex-028b43f2.js";
+            window.path_to_searchindex_js = "../../searchindex-cf79f7e4.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-d30021c6.js"></script>
@@ -179,13 +179,21 @@
                         <h1 id="constraint-dominance-programming-cdp"><a class="header" href="#constraint-dominance-programming-cdp">Constraint Dominance Programming (CDP)</a></h1>
 <h2 id="what-cdp-means-in-conjure-oxide"><a class="header" href="#what-cdp-means-in-conjure-oxide">What CDP Means in Conjure Oxide</a></h2>
 <p>In Conjure Oxide, <strong>Constraint Dominance Programming (CDP)</strong> is used to enumerate solutions while filtering out those that are dominated by other solutions under a user-defined dominance relation.</p>
-<p>At a high level:</p>
+<p><strong>The modeller must supply a strict partial order on feasible assignments.</strong>
+No assignment may dominate itself, and dominance must be transitive.
+Conjure assumes these properties without checking them. Otherwise the
+behaviour is undefined.</p>
+<p>For example, <code>x != fromSolution(x)</code> lets 1 dominate 2 and 2 dominate 1.
+Finding 1 first can block 2 before the solver discovers that 2 dominates 1.</p>
+<p>The search and solution collection stages work together.</p>
 <ol>
 <li>Solve the model and obtain a solution.</li>
 <li>Add a new constraint that blocks any future solution dominated by that solution.</li>
-<li>Continue until no more solutions remain (or the user stops search).</li>
+<li>Continue until the search is complete.</li>
+<li>Remove earlier candidates dominated by later ones and return up to the requested number of undominated solutions.</li>
 </ol>
-<p>This is how we obtain a set of non-dominated solutions (Pareto-optimal w.r.t. the chosen dominance relation).</p>
+<p>Transitivity makes the second step safe. If <code>a</code> blocks <code>b</code>, anything
+dominated by <code>b</code> is also dominated by <code>a</code>.</p>
 <h2 id="language-additions"><a class="header" href="#language-additions">Language Additions</a></h2>
 <h3 id="dominance-relation"><a class="header" href="#dominance-relation"><code>dominance relation</code></a></h3>
 <p>The model can now include a top-level dominance section:</p>
@@ -273,7 +281,9 @@
 <h2 id="cli-and-tracing-notes"><a class="header" href="#cli-and-tracing-notes">CLI and Tracing Notes</a></h2>
 <ul>
 <li><code>--rule-trace-cdp</code> controls whether solver-time CDP rewrites are included in rule traces.</li>
-<li>The CLI solution pipeline still applies a final dominance-pruning pass over collected solutions as a safety net.</li>
+<li><code>--number-of-solutions</code> limits the undominated solutions returned. Even
+with <code>-n 1</code>, a later assignment may dominate the first candidate, so
+the solver completes the search before the final pruning pass.</li>
 </ul>
 <h2 id="related-minion-follow-ups"><a class="header" href="#related-minion-follow-ups">Related Minion Follow-Ups</a></h2>
 <p>In addition to core CDP support, related Minion work included:</p>
