@@ -37,7 +37,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../../../searchindex-fb822c88.js";
+            window.path_to_searchindex_js = "../../../searchindex-9b811eb8.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-d30021c6.js"></script>
@@ -186,9 +186,17 @@
 <ul>
 <li><code>Active(v, f)</code> - Returns whether field f is currently the field active in variant v.</li>
 </ul>
-<p>Variants can also be indexed, which makes use of Conjure-Oxide’s <code>UnsafeIndex</code> and <code>SafeIndex</code>.</p>
+<p>Selecting an alternative uses <code>RecordField</code>. The selection is defined when
+the alternative is active.</p>
 <h2 id="note-on-implementation"><a class="header" href="#note-on-implementation">Note on Implementation</a></h2>
-<p>Currently variants are defined within the AST of Conjure-Oxide and can be parsed with the ‘legacy’ parser. However, there is no support as of Apr-2026 for rewriting rules or solving.</p>
+<p>The components representation uses a tag and one field per possible
+alternative. Inactive fields take a canonical value. The packed representation
+numbers the values of the alternatives consecutively. Both keep declaration
+order and omit alternatives whose domains have size zero. This gives the
+same tag indices when we channel between the two representations.</p>
+<p>The original type still includes the omitted alternatives. Testing one with
+<code>active</code> gives false. Selecting it gives an undefined value of the appropriate
+type, so the usual rules for bubbles and <code>catchUndefined</code> apply.</p>
 
                     </main>
 

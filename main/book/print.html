@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-fb822c88.js";
+            window.path_to_searchindex_js = "searchindex-9b811eb8.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-d30021c6.js"></script>
@@ -422,6 +422,166 @@ an empty set of rows matches none.</p>
 </table>
 </div>
 <p>Matrix comparisons use lexicographic order. The same change applies to <code>&gt;</code> and <code>&gt;=</code>.</p>
+<h2 id="membership-of-a-domain"><a class="header" href="#membership-of-a-domain">Membership of a domain</a></h2>
+<pre><code class="language-essence">letting Vertex be domain int(1..5)
+letting Edge be domain set (size 2) of Vertex
+find e : set of int(1..6)
+such that e in Edge, 1 in e
+</code></pre>
+<p>There are four possible edges. We can pair 1 with any of 2, 3, 4 or 5.
+In <code>e in Edge</code> we check the whole set against a domain. It must have
+two elements and both must be in <code>Vertex</code>. In <code>1 in e</code> we look for
+an element of the set. Writing <code>1 in Edge</code> would be a type error.</p>
+<p>We can also write the domain directly. Here <code>x in Vertex</code> and
+<code>x in int(1..5)</code> mean the same thing.</p>
+<h2 id="type-annotations"><a class="header" href="#type-annotations">Type annotations</a></h2>
+<p>What is the type of <code>{}</code>? We can supply the missing information.</p>
+<pre><code class="language-essence">letting empty be ({} :: set of int)
+find x : int(1..3)
+such that !(x in empty), (x :: int) = x
+</code></pre>
+<p>All three values of <code>x</code> are solutions. A type annotation adds no
+constraint. It can still tell Conjure which representation to use,
+as in <code>s :: set (representation packed) of int</code>.</p>
+<p>We check the type of the expression in both <code>e :: T</code> and <code>e : D</code>.
+For example, <code>letting bad be (5 :: bool)</code> is a type error even if
+we never use <code>bad</code>.</p>
+<p>For matrices we also check the number of axes. For instance
+<code>[[1]]</code> has two axes and <code>[1]</code> has one. We can use
+<code>[] :: matrix indexed by [int,int] of int</code> for an empty matrix with
+two axes. The literal on its own tells us nothing about the rows.</p>
+<h2 id="domain-annotations"><a class="header" href="#domain-annotations">Domain annotations</a></h2>
+<p>What is the difference between <code>a : D</code> and <code>a in D</code>? The first
+gives us the value of <code>a</code>, provided it belongs to <code>D</code>. The second
+asks a question. Its answer is a Boolean.</p>
+<p>Try the following two constraints in turn with <code>find b : bool</code>.</p>
+<pre><code class="language-essence">such that (b : bool)
+</code></pre>
+<pre><code class="language-essence">such that b in bool
+</code></pre>
+<p>The first model has one solution. Both <code>true</code> and <code>false</code> are in
+the domain, so the constraint is just <code>b</code>. The second model has
+two solutions. In particular <code>false in bool</code> is true.</p>
+<p>With <code>find x : int(1..6)</code>, <code>x : Vertex</code> is still an integer.
+We can use it in a comparison, as in <code>(x : Vertex) = 3</code>.
+If all we want to ask is whether <code>x</code> is a vertex we can write
+<code>such that x in Vertex</code>.</p>
+<p><code>x : Vertex</code> also requires <code>x</code> to be in the domain <code>Vertex</code>. Where
+does this constraint go?</p>
+<pre><code class="language-essence">letting Vertex be domain int(1..5)
+letting edges be {{1,2}, {2,6}}
+find x : int(1..6)
+such that !({x : Vertex, 2 : Vertex} in edges)
+</code></pre>
+<p>We can write the constraint out in full.</p>
+<pre><code class="language-essence">such that !(x in Vertex /\ 2 in Vertex /\ {x,2} in edges)
+</code></pre>
+<p>In particular, 6 is a solution. The annotated value is undefined
+when we use 6 as a vertex, so the membership test is false. We
+negate the whole test, including the conditions on the vertices.</p>
+<p>What if the annotated expression occurs in a comprehension?</p>
+<pre><code class="language-essence">find x : int(1..6)
+such that sum([((2*i) : int(1..10)) | i : int(1..6), i &lt;= x]) &gt;= 30
+</code></pre>
+<p>The only solution is 5. For smaller values of <code>x</code> the sum is too
+small. At 5 we omit the last term altogether. At 6 we include it
+and 12 is outside the domain, so the sum is undefined. We can use
+<code>catchUndefined</code> around the sum to supply a value in that case.</p>
+<h2 id="value-lettings"><a class="header" href="#value-lettings">Value lettings</a></h2>
+<p>How many solutions does the following model have?</p>
+<pre><code class="language-essence">find x, y : int(0..3)
+letting z be x/y
+</code></pre>
+<p>There are 12. A letting at model level must have a value, even if we
+never use its name. Here the declaration of <code>z</code> requires <code>y != 0</code>. Adding
+<code>catchUndefined(z, 0)</code> somewhere else is too late.</p>
+<p>What if we want all 16 assignments? We can write
+<code>letting z be catchUndefined(x/y, 0)</code>. We also get 16 assignments
+with <code>letting b be x/y = 1</code>. When <code>y = 0</code> the comparison is false,
+so we have a value for <code>b</code>.</p>
+<p>What if we put the letting inside a comprehension?</p>
+<pre><code class="language-essence">find k : int(0..1)
+letting xs be [i | i : int(1), letting z be 1/k]
+</code></pre>
+<p>Both values of <code>k</code> are solutions. A local letting filters the
+current entry. At <code>k = 0</code> the division is undefined so <code>xs</code> is <code>[]</code>.
+At <code>k = 1</code> we get <code>[1]</code>. This is just like writing
+<code>[i | i : int(1), k != 0]</code>. We get the same answers if we use
+<code>catchUndefined(z, 0)</code> in the result, since the filter has already
+removed the entry at <code>k = 0</code>. To keep it we can put the default in
+the definition of <code>z</code>.</p>
+<p>A collection must have a value for each entry we keep. In
+<code>letting xs be [1/(6-i) | i : int(1..6), i &lt;= x]</code> we can have
+<code>x = 5</code> since we leave out the last entry.</p>
+<h2 id="category-checking"><a class="header" href="#category-checking">Category checking</a></h2>
+<p>We can write the following model.</p>
+<pre><code class="language-essence">find k : int(1..5)
+find x : int(1..k)
+</code></pre>
+<p>We can choose <code>x</code> from <code>int(1..5)</code> and constrain it to be at most
+<code>k</code>. What if we use the same domain to index a matrix?</p>
+<pre><code class="language-essence">find k : int(1..5)
+find a : matrix indexed by [int(1..k)] of bool
+</code></pre>
+<p>We need to know the indices when we instantiate the model. This
+is a category error. The type of <code>k</code> is fine, but its value depends
+on a decision. Changing <code>find k</code> to <code>given k</code> makes the model legal.</p>
+<p>A <code>where</code> condition also needs to be known at instantiation time.
+We check this before simplifying the expression, so <code>where true \/ k = 1</code>
+still gives a category error if <code>k</code> is a decision. Introducing
+<code>letting n be k</code> and using <code>n</code> in place of <code>k</code> makes no difference.</p>
+<h2 id="finite-domains"><a class="header" href="#finite-domains">Finite domains</a></h2>
+<pre><code class="language-essence">find x : int(1..)
+such that x &lt;= 10
+minimising x
+</code></pre>
+<p>We can establish a finite domain for <code>x</code> before rewriting the
+model. We start with the lower bound 1 and get the upper bound
+10 from the constraint.</p>
+<p>What if we leave out the constraint? We can still see that the
+minimum would be 1. Conjure rejects the model because it cannot
+establish an upper bound for <code>x</code>. The same applies if we write
+<code>b -&gt; x &lt;= 10</code> and <code>b</code> is free to be false.</p>
+<p>How many values are there in <code>tuple(int(), int)</code>? None. There is
+no possible first component. There is one value in
+<code>tuple()</code>. We can also have an empty matrix, for example
+<code>matrix indexed by [int()] of int</code>. We don’t need an upper or lower
+bound on the entries as there are no entries.</p>
+<p>We need a finite domain for each <code>find</code> and <code>findAux</code>, even if
+we never use the variable. We also need a finite set of candidates
+for a quantifier or a comprehension. We can still write
+<code>x in int(1..)</code> to ask whether <code>x &gt;= 1</code>. We do not enumerate
+the integers to answer this question.</p>
+<h2 id="saturating-sums"><a class="header" href="#saturating-sums">Saturating sums</a></h2>
+<p>What is the value of this expression?</p>
+<pre><code class="language-essence">min([2, sum([2147483647, 1])])
+</code></pre>
+<p>It is 2. The sum is too large to fit in a signed 32-bit integer,
+but we only need to count up to 2 here.</p>
+<pre><code class="language-essence">find x : int(0..1)
+letting n be sum([1, 1, x])
+find exact : int(0..3)
+find two : bool
+such that
+    n &gt;= 2,
+    two &lt;-&gt; (n = 2),
+    exact = n
+</code></pre>
+<p>For <code>n &gt;= 2</code> we can stop counting at 2. For <code>n = 2</code> we need to count
+up to 3. Otherwise, how would we know whether the third term took
+us past 2? We can use a different cap for each occurrence of <code>n</code>.
+The two solutions still have <code>exact = 2</code> and <code>exact = 3</code>.</p>
+<p>We can cap a partial sum when we know that the remaining terms
+are non-negative. Consider <code>min([3, sum([5, -3])])</code>. If we had
+stopped at 3 we would have got the wrong answer.</p>
+<p>We still need every term to be defined. For instance,
+<code>min([2, sum([2, 1/i])])</code> is undefined when <code>i = 0</code>.</p>
+<h2 id="empty-records"><a class="header" href="#empty-records">Empty records</a></h2>
+<p>How many solutions does this model have?</p>
+<pre><code class="language-essence">find r : record {}
+</code></pre>
+<p>Just one, with <code>r</code> equal to <code>record {}</code>. There is one way of choosing
+values for no fields. So <code>{record {}}</code> is a singleton set.</p>
 <h2 id="omitting-the-domain-of-a-variant-alternative"><a class="header" href="#omitting-the-domain-of-a-variant-alternative">Omitting the domain of a variant alternative</a></h2>
 <p>Suppose we can assign a task to one of two workers or leave it unassigned.
 Only the first alternative needs a worker number.</p>
@@ -432,6 +592,39 @@ has exactly one value, so there are three possible values for <code>task</code>.
 We can test whether the task is unassigned with <code>active(task,Unassigned)</code>.
 In a solution we write <code>variant { Unassigned }</code>, which is shorthand for
 <code>variant { Unassigned = tuple() }</code>.</p>
+<p>What if an alternative has no values?</p>
+<pre><code class="language-essence">find r : variant { None, Some : int(1..0) }
+</code></pre>
+<p>There is just one solution, <code>variant { None }</code>. We know that
+<code>active(r,Some)</code> is false, and <code>catchUndefined(r[Some], 7)</code> gives us 7.
+With <code>Some : record { x : int(1..0) }</code> we still have one solution.
+With <code>Some : record {}</code> we have two, since <code>record {}</code> has one value.</p>
+<h2 id="selecting-a-field"><a class="header" href="#selecting-a-field">Selecting a field</a></h2>
+<p>Suppose that when a task is assigned we want to know the worker and
+the days they will be working on it.</p>
+<pre><code class="language-essence">find task : variant {
+    Assigned : record { worker : int(1..2), days : set of int(1..7) },
+    Unassigned
+}
+such that task.Assigned.worker = 1
+</code></pre>
+<p>We can still write <code>task[Assigned][worker]</code>. Both expressions are
+undefined when the task is unassigned. If <code>days</code> were a matrix we
+could write <code>task.Assigned.days[2]</code> to get its second entry.</p>
+<p>Which dot ends a quantifier?</p>
+<pre><code class="language-essence">forAll x in a.b . c
+forAll x in a . b.c
+</code></pre>
+<p>In the first case we quantify over <code>a.b</code> and in the second over <code>a</code>.
+A selection dot touches both the expression and the field name.
+Leave a space on at least one side of the separator. A line break
+or a comment counts too. This applies after a guard and to <code>sum</code>,
+<code>min</code> and <code>max</code> as well.</p>
+<pre><code class="language-essence">forAll x in G.vertices, x.selected . x.weight &gt; 0
+sum x in G.vertices . x.weight
+</code></pre>
+<p>If you have <code>forAll x in xs.P(x)</code> in an existing model, write
+<code>forAll x in xs . P(x)</code>. Ranges such as <code>int(1..7)</code> are unchanged.</p>
 <h2 id="enums-and-matrices-in-simplified-json"><a class="header" href="#enums-and-matrices-in-simplified-json">Enums and matrices in simplified JSON</a></h2>
 <p>Suppose we have the following model in <code>costs.essence</code>.</p>
 <pre><code class="language-essence">letting Colour be new type enum {Red, Green}
@@ -473,6 +666,32 @@ The corresponding JSON parameter file is</p>
 <p>For an unnamed type, e.g. <code>letting U be new type of size 2</code>, we use the same
 names as in an Essence solution, <code>"U_1"</code> and <code>"U_2"</code>. This also applies to
 function keys and matrix indices.</p>
+<h2 id="asking-for-several-optimal-solutions"><a class="header" href="#asking-for-several-optimal-solutions">Asking for several optimal solutions</a></h2>
+<p>How many solutions does this model have?</p>
+<pre><code class="language-essence">find x, y : int(1..3)
+such that x != y
+maximising x+y
+</code></pre>
+<p>There are six pairs of different numbers. The maximum sum is 5
+and there are two ways of achieving it. If we save the model in
+<code>pairs.essence</code> we can ask for both.</p>
+<pre><code class="language-sh">conjure-oxide solve pairs.essence -n all
+</code></pre>
+<p>With an objective, <code>-n</code> (or <code>--number-of-solutions</code>) counts optimal
+solutions. By default we get one of <code>(2,3)</code> and <code>(3,2)</code>. With <code>-n 2</code>
+we get both. With <code>-n 3</code> we still get just those two. Adding
+<code>findAux b : bool</code> gives us two witnesses for each pair. We still
+count the pair once.</p>
+<p>What if we also want to see the improving solutions?</p>
+<pre><code class="language-sh">conjure-oxide solve pairs.essence -n 2 --keep-intermediate-solutions
+</code></pre>
+<p>Suppose the solver finds <code>(1,2)</code>, <code>(1,3)</code> and <code>(2,3)</code>, in that order.
+We get those three followed by <code>(3,2)</code>. The first two improvements
+don’t count towards the limit. The first optimum, <code>(2,3)</code>, counts
+once. With <code>-n 1</code> we get the first three. If the solver finds an
+optimum straight away there are no earlier improvements to print.</p>
+<p>For a satisfaction problem we count feasible solutions. With a
+dominance relation we count undominated solutions.</p>
 <h2 id="running-with-different-solvers"><a class="header" href="#running-with-different-solvers">Running with Different Solvers</a></h2>
 <p><code>--solver</code> takes <code>minion</code>, <code>sat</code>, or <code>z3</code>.</p>
 <p>How a model is <em>expressed</em> for the chosen solver is separate from which solver it is. SAT has no
@@ -585,6 +804,63 @@ only the entries we kept.</p>
 letting indexed be [(j,v) | (j,v) &lt;- odds]
 </code></pre>
 <p>Here <code>indexed</code> is <code>[(1,1),(2,3),(3,5)]</code>.</p>
+<h2 id="a-decision-in-a-generator-domain"><a class="header" href="#a-decision-in-a-generator-domain">A decision in a generator domain</a></h2>
+<p>Suppose we want the first <code>k</code> squares and we are choosing <code>k</code> ourselves.</p>
+<pre><code class="language-essence">find k : int(0..4)
+letting xs be [i*i | i : int(1..k)]
+such that |xs| = 3, sum(xs) = 14
+</code></pre>
+<p>Either constraint on its own gives us <code>k = 3</code>. We get <code>[1,4,9]</code> for
+<code>xs</code>. If we replace both constraints by <code>xs[3] = 9</code>, we get 3 and 4.
+We need at least three entries for the third one to be 9.</p>
+<p>How can we generate the entries without knowing <code>k</code>? We know all the
+values we might have to try for <code>i</code>. We can write the same letting as</p>
+<pre><code class="language-essence">letting xs be [i*i | i : int(1..4), i &lt;= k]
+</code></pre>
+<p>We need a finite set of candidates before rewriting starts. We test
+each candidate for membership in the original domain. If <code>k = 0</code> we
+keep none of them. The length and the sum are both 0.</p>
+<p>The same rule applies to quantifiers. These two constraints on <code>k</code>
+are equivalent.</p>
+<pre><code class="language-essence">forAll i : int(1..k) . i*i &lt;= 9
+forAll i : int(1..4) . i &lt;= k -&gt; i*i &lt;= 9
+</code></pre>
+<p>For <code>exists</code> we use conjunction.</p>
+<pre><code class="language-essence">exists i : int(1..k) . i*i = 9
+exists i : int(1..4) . i &lt;= k /\ i*i = 9
+</code></pre>
+<p>At <code>k = 0</code> the universal quantifier is true and the existential one
+is false. What if the domain is <code>int(1..(6/k))</code>? At <code>k = 0</code> the
+comparison <code>i &lt;= 6/k</code> is false for every candidate. Again the range
+is empty.</p>
+<p>We still need to know the exact index domain when we declare a matrix
+with <code>find</code>.</p>
+<h2 id="how-wide-is-a-row"><a class="header" href="#how-wide-is-a-row">How wide is a row?</a></h2>
+<p>We can ask for the first <code>k</code> multiples of 1, 2 and 3.</p>
+<pre><code class="language-essence">find k : int(0..4)
+letting rows be [[i*j | i : int(1..k)] | j : int(1..3)]
+such that sum(flatten(rows)) = 36
+</code></pre>
+<p>This gives us <code>k = 3</code>. The rows are <code>[1,2,3]</code>, <code>[2,4,6]</code> and
+<code>[3,6,9]</code>. We could equally well write</p>
+<pre><code class="language-essence">letting rows be [[i*j | i : int(1..4), i &lt;= k] | j : int(1..3)]
+</code></pre>
+<p>We need to establish that the rows have the same index domain.
+We can do this without knowing its length. Here <code>j</code> affects the
+values we put in the row. We use the same test on <code>i</code> in every row.
+If <code>k = 0</code> we have three empty rows.</p>
+<p>What if we use <code>xs[j]</code> in place of <code>k</code>?</p>
+<pre><code class="language-essence">given xs : matrix indexed by [int(1..3)] of int(1..4)
+letting rows be [[i*j | i : int(1..xs[j])] | j : int(1..3)]
+</code></pre>
+<p>With <code>letting xs be [3,3,3]</code> we get a square matrix. With
+<code>letting xs be [1,2,3]</code> we reject the instance. We know the parameter
+values when we check the index domains.</p>
+<p>Change <code>given</code> to <code>find</code> and we reject the model, even if we add
+<code>such that xs[1] = xs[2], xs[2] = xs[3]</code>. We use the declared
+domains and the expressions that generate the rows for this check.
+We can use <code>xs[1]</code> in every row if we want a common width. If the
+rows really are of different lengths, we can use nested sequences.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="matrix-slices"><a class="header" href="#matrix-slices">Matrix slices</a></h1>
 <p>Suppose the indices of a matrix are -2, 0, 3 and 5.</p>
@@ -5308,9 +5584,17 @@ with every selected participant. Neither check needs to construct <code>parts(P)
 <ul>
 <li><code>Active(v, f)</code> - Returns whether field f is currently the field active in variant v.</li>
 </ul>
-<p>Variants can also be indexed, which makes use of Conjure-Oxide’s <code>UnsafeIndex</code> and <code>SafeIndex</code>.</p>
+<p>Selecting an alternative uses <code>RecordField</code>. The selection is defined when
+the alternative is active.</p>
 <h2 id="note-on-implementation-2"><a class="header" href="#note-on-implementation-2">Note on Implementation</a></h2>
-<p>Currently variants are defined within the AST of Conjure-Oxide and can be parsed with the ‘legacy’ parser. However, there is no support as of Apr-2026 for rewriting rules or solving.</p>
+<p>The components representation uses a tag and one field per possible
+alternative. Inactive fields take a canonical value. The packed representation
+numbers the values of the alternatives consecutively. Both keep declaration
+order and omit alternatives whose domains have size zero. This gives the
+same tag indices when we channel between the two representations.</p>
+<p>The original type still includes the omitted alternatives. Testing one with
+<code>active</code> gives false. Selecting it gives an undefined value of the appropriate
+type, so the usual rules for bubbles and <code>catchUndefined</code> apply.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="sequences"><a class="header" href="#sequences">Sequences</a></h1>
 <p>A sequence is an ordered collection. We can have repeated values, and we number the positions from 1.</p>
