@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["tighten_domains_from_constraints"]};
+window.SIDEBAR_ITEMS = {"fn":["tighten_domains_from_constraints"],"mod":["candidates"]};

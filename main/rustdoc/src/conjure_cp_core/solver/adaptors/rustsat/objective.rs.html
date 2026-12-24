@@ -1,13 +1,13 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/conjure-cp-core/src/solver/adaptors/rustsat/objective.rs`."><title>objective.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="conjure_cp_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (7e1da703d 2026-12-22)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../src-files.js"></script><script defer src="../../../../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">conjure_cp_core/solver/adaptors/rustsat/</div>objective.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Retain native bound encoders while an objective improves.
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/conjure-cp-core/src/solver/adaptors/rustsat/objective.rs`."><title>objective.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../../../../" data-static-root-path="../../../../../static.files/" data-current-crate="conjure_cp_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (9431e4e32 2026-12-23)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../../../static.files/src-script-813739b1.js"></script><script defer src="../../../../../src-files.js"></script><script defer src="../../../../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">conjure_cp_core/solver/adaptors/rustsat/</div>objective.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Retain native bound encoders while an objective improves.
 <a href=#2 id=2 data-nosnippet>2</a></span><span class="kw">use </span>std::collections::BTreeMap;
 <a href=#3 id=3 data-nosnippet>3</a>
 <a href=#4 id=4 data-nosnippet>4</a><span class="kw">use </span>rustsat::{
 <a href=#5 id=5 data-nosnippet>5</a>    encodings::pb::{BoundUpper, BoundUpperIncremental, DynamicPolyWatchdog, GeneralizedTotalizer},
 <a href=#6 id=6 data-nosnippet>6</a>    instances::{Cnf, SatInstance},
-<a href=#7 id=7 data-nosnippet>7</a>    types::{Assignment, Clause, Lit, TernaryVal},
+<a href=#7 id=7 data-nosnippet>7</a>    types::{Assignment, Lit, TernaryVal},
 <a href=#8 id=8 data-nosnippet>8</a>};
 <a href=#9 id=9 data-nosnippet>9</a>
-<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span><span class="kw">super</span>::decisions::{EncodingCache, compile_decisions_with_cache, compile_objective_terms};
+<a href=#10 id=10 data-nosnippet>10</a><span class="kw">use </span><span class="kw">super</span>::decisions::{EncodingCache, compile_objective_terms, objective_comparison};
 <a href=#11 id=11 data-nosnippet>11</a><span class="kw">use crate</span>::{
 <a href=#12 id=12 data-nosnippet>12</a>    ast::{
 <a href=#13 id=13 data-nosnippet>13</a>        Name, SatEncodingDecision,
@@ -89,77 +89,75 @@
 <a href=#89 id=89 data-nosnippet>89</a>        })
 <a href=#90 id=90 data-nosnippet>90</a>    }
 <a href=#91 id=91 data-nosnippet>91</a>
-<a href=#92 id=92 data-nosnippet>92</a>    <span class="doccomment">/// Add a strictly improving bound, reusing native state and the shared allocation frontier.
-<a href=#93 id=93 data-nosnippet>93</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>tighten(
-<a href=#94 id=94 data-nosnippet>94</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
-<a href=#95 id=95 data-nosnippet>95</a>        solution: <span class="kw-2">&amp;</span>Assignment,
-<a href=#96 id=96 data-nosnippet>96</a>        instance: <span class="kw-2">&amp;mut </span>SatInstance,
-<a href=#97 id=97 data-nosnippet>97</a>        variables: <span class="kw-2">&amp;mut </span>BTreeMap&lt;Name, Lit&gt;,
-<a href=#98 id=98 data-nosnippet>98</a>        cache: <span class="kw-2">&amp;mut </span>EncodingCache,
-<a href=#99 id=99 data-nosnippet>99</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;Lit&gt;, SolverError&gt; {
-<a href=#100 id=100 data-nosnippet>100</a>        <span class="kw">let </span>current: usize = <span class="self">self
-<a href=#101 id=101 data-nosnippet>101</a>            </span>.positive
-<a href=#102 id=102 data-nosnippet>102</a>            .iter()
-<a href=#103 id=103 data-nosnippet>103</a>            .filter(|(literal, <span class="kw">_</span>)| solution.lit_value(<span class="kw-2">*</span>literal) == TernaryVal::True)
-<a href=#104 id=104 data-nosnippet>104</a>            .map(|(<span class="kw">_</span>, weight)| <span class="kw-2">*</span>weight)
-<a href=#105 id=105 data-nosnippet>105</a>            .sum();
-<a href=#106 id=106 data-nosnippet>106</a>        <span class="kw">let </span><span class="prelude-val">Some</span>(bound) = current.checked_sub(<span class="number">1</span>) <span class="kw">else </span>{
-<a href=#107 id=107 data-nosnippet>107</a>            instance.add_clause(Clause::new());
-<a href=#108 id=108 data-nosnippet>108</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[]);
-<a href=#109 id=109 data-nosnippet>109</a>        };
-<a href=#110 id=110 data-nosnippet>110</a>        <span class="kw">let </span><span class="kw-2">mut </span>cnf = Cnf::new();
-<a href=#111 id=111 data-nosnippet>111</a>        <span class="macro">macro_rules!</span> tighten {
-<a href=#112 id=112 data-nosnippet>112</a>            (<span class="macro-nonterminal">$encoder</span>:expr) =&gt; {{
-<a href=#113 id=113 data-nosnippet>113</a>                <span class="macro-nonterminal">$encoder
-<a href=#114 id=114 data-nosnippet>114</a>                    </span>.encode_ub_change(bound..=bound, <span class="kw-2">&amp;mut </span>cnf, instance.var_manager_mut())
-<a href=#115 id=115 data-nosnippet>115</a>                    .map_err(|error| {
-<a href=#116 id=116 data-nosnippet>116</a>                        SolverError::Runtime(<span class="macro">format!</span>(
-<a href=#117 id=117 data-nosnippet>117</a>                            <span class="string">"Incremental objective encoding failed: {error}"
-<a href=#118 id=118 data-nosnippet>118</a>                        </span>))
-<a href=#119 id=119 data-nosnippet>119</a>                    })<span class="question-mark">?</span>;
-<a href=#120 id=120 data-nosnippet>120</a>                <span class="macro-nonterminal">$encoder</span>.enforce_ub(bound).map_err(|error| {
-<a href=#121 id=121 data-nosnippet>121</a>                    SolverError::Runtime(<span class="macro">format!</span>(<span class="string">"Incremental objective bound failed: {error}"</span>))
-<a href=#122 id=122 data-nosnippet>122</a>                })<span class="question-mark">?
-<a href=#123 id=123 data-nosnippet>123</a>            </span>}};
-<a href=#124 id=124 data-nosnippet>124</a>        }
-<a href=#125 id=125 data-nosnippet>125</a>        <span class="kw">let </span>units = <span class="kw">match </span><span class="kw-2">&amp;mut </span><span class="self">self</span>.encoder {
-<a href=#126 id=126 data-nosnippet>126</a>            UpperEncoder::Totalizer(encoder) =&gt; <span class="macro">tighten!</span>(encoder),
-<a href=#127 id=127 data-nosnippet>127</a>            UpperEncoder::Watchdog(encoder) =&gt; <span class="macro">tighten!</span>(encoder),
-<a href=#128 id=128 data-nosnippet>128</a>            UpperEncoder::OneShot =&gt; {
-<a href=#129 id=129 data-nosnippet>129</a>                <span class="kw">let </span>cost = <span class="self">self</span>.constant + current <span class="kw">as </span>i128;
-<a href=#130 id=130 data-nosnippet>130</a>                <span class="kw">let </span>actual = <span class="kw">if </span><span class="self">self</span>.minimise { cost } <span class="kw">else </span>{ -cost };
-<a href=#131 id=131 data-nosnippet>131</a>                <span class="kw">let </span>bound = i64::try_from(actual).map_err(|<span class="kw">_</span>| {
-<a href=#132 id=132 data-nosnippet>132</a>                    SolverError::ModelInvalid(<span class="string">"Objective value exceeds the library range"</span>.into())
-<a href=#133 id=133 data-nosnippet>133</a>                })<span class="question-mark">?</span>;
-<a href=#134 id=134 data-nosnippet>134</a>                compile_decisions_with_cache(
-<a href=#135 id=135 data-nosnippet>135</a>                    <span class="kw-2">&amp;</span>[SatEncodingDecision::IntegerRelation {
-<a href=#136 id=136 data-nosnippet>136</a>                        output: <span class="bool-val">true</span>.into(),
-<a href=#137 id=137 data-nosnippet>137</a>                        terms: <span class="self">self</span>.value.terms.clone(),
-<a href=#138 id=138 data-nosnippet>138</a>                        groups: <span class="self">self</span>.value.groups.clone(),
-<a href=#139 id=139 data-nosnippet>139</a>                        relation: <span class="kw">if </span><span class="self">self</span>.minimise {
-<a href=#140 id=140 data-nosnippet>140</a>                            IntegerRelation::Less
-<a href=#141 id=141 data-nosnippet>141</a>                        } <span class="kw">else </span>{
-<a href=#142 id=142 data-nosnippet>142</a>                            IntegerRelation::Greater
-<a href=#143 id=143 data-nosnippet>143</a>                        },
-<a href=#144 id=144 data-nosnippet>144</a>                        bound: bound.checked_sub(<span class="self">self</span>.value.constant).ok_or_else(|| {
-<a href=#145 id=145 data-nosnippet>145</a>                            SolverError::ModelInvalid(
-<a href=#146 id=146 data-nosnippet>146</a>                                <span class="string">"Objective bound exceeds the library range"</span>.into(),
-<a href=#147 id=147 data-nosnippet>147</a>                            )
-<a href=#148 id=148 data-nosnippet>148</a>                        })<span class="question-mark">?</span>,
-<a href=#149 id=149 data-nosnippet>149</a>                        encoding: <span class="prelude-val">Some</span>(<span class="self">self</span>.selection.clone()),
-<a href=#150 id=150 data-nosnippet>150</a>                    }],
-<a href=#151 id=151 data-nosnippet>151</a>                    instance,
-<a href=#152 id=152 data-nosnippet>152</a>                    variables,
-<a href=#153 id=153 data-nosnippet>153</a>                    cache,
-<a href=#154 id=154 data-nosnippet>154</a>                )<span class="question-mark">?</span>;
-<a href=#155 id=155 data-nosnippet>155</a>                <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[]);
-<a href=#156 id=156 data-nosnippet>156</a>            }
-<a href=#157 id=157 data-nosnippet>157</a>        };
-<a href=#158 id=158 data-nosnippet>158</a>        <span class="kw">for </span>clause <span class="kw">in </span>cnf {
-<a href=#159 id=159 data-nosnippet>159</a>            instance.add_clause(clause);
-<a href=#160 id=160 data-nosnippet>160</a>        }
-<a href=#161 id=161 data-nosnippet>161</a>        <span class="comment">// Enforcement literals are transient: DPW control bits can change between bounds.
-<a href=#162 id=162 data-nosnippet>162</a>        </span><span class="prelude-val">Ok</span>(units)
-<a href=#163 id=163 data-nosnippet>163</a>    }
-<a href=#164 id=164 data-nosnippet>164</a>}
+<a href=#92 id=92 data-nosnippet>92</a>    <span class="doccomment">/// Cost in the non-negative, minimised representation used by the encoders.
+<a href=#93 id=93 data-nosnippet>93</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>cost(<span class="kw-2">&amp;</span><span class="self">self</span>, solution: <span class="kw-2">&amp;</span>Assignment) -&gt; usize {
+<a href=#94 id=94 data-nosnippet>94</a>        <span class="self">self</span>.positive
+<a href=#95 id=95 data-nosnippet>95</a>            .iter()
+<a href=#96 id=96 data-nosnippet>96</a>            .filter(|(literal, <span class="kw">_</span>)| solution.lit_value(<span class="kw-2">*</span>literal) == TernaryVal::True)
+<a href=#97 id=97 data-nosnippet>97</a>            .map(|(<span class="kw">_</span>, weight)| <span class="kw-2">*</span>weight)
+<a href=#98 id=98 data-nosnippet>98</a>            .sum()
+<a href=#99 id=99 data-nosnippet>99</a>    }
+<a href=#100 id=100 data-nosnippet>100</a>
+<a href=#101 id=101 data-nosnippet>101</a>    <span class="doccomment">/// Require a strict improvement until the solver proves that none exists.
+<a href=#102 id=102 data-nosnippet>102</a>    /// Then replace the strict bound with equality to enumerate the ties.
+<a href=#103 id=103 data-nosnippet>103</a>    </span><span class="kw">pub</span>(<span class="kw">super</span>) <span class="kw">fn </span>bound(
+<a href=#104 id=104 data-nosnippet>104</a>        <span class="kw-2">&amp;mut </span><span class="self">self</span>,
+<a href=#105 id=105 data-nosnippet>105</a>        current: usize,
+<a href=#106 id=106 data-nosnippet>106</a>        fixed: bool,
+<a href=#107 id=107 data-nosnippet>107</a>        instance: <span class="kw-2">&amp;mut </span>SatInstance,
+<a href=#108 id=108 data-nosnippet>108</a>        variables: <span class="kw-2">&amp;mut </span>BTreeMap&lt;Name, Lit&gt;,
+<a href=#109 id=109 data-nosnippet>109</a>        cache: <span class="kw-2">&amp;mut </span>EncodingCache,
+<a href=#110 id=110 data-nosnippet>110</a>    ) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;Lit&gt;, SolverError&gt; {
+<a href=#111 id=111 data-nosnippet>111</a>        <span class="comment">// Even for cost zero the impossible strict bound has to be temporary.
+<a href=#112 id=112 data-nosnippet>112</a>        </span><span class="kw">if </span>fixed || current == <span class="number">0 </span>|| <span class="macro">matches!</span>(<span class="self">self</span>.encoder, UpperEncoder::OneShot) {
+<a href=#113 id=113 data-nosnippet>113</a>            <span class="kw">let </span>cost = <span class="self">self</span>.constant + current <span class="kw">as </span>i128;
+<a href=#114 id=114 data-nosnippet>114</a>            <span class="kw">let </span>actual = <span class="kw">if </span><span class="self">self</span>.minimise { cost } <span class="kw">else </span>{ -cost };
+<a href=#115 id=115 data-nosnippet>115</a>            <span class="kw">let </span>bound = i64::try_from(actual - i128::from(<span class="self">self</span>.value.constant)).map_err(|<span class="kw">_</span>| {
+<a href=#116 id=116 data-nosnippet>116</a>                SolverError::ModelInvalid(<span class="string">"Objective bound exceeds the library range"</span>.into())
+<a href=#117 id=117 data-nosnippet>117</a>            })<span class="question-mark">?</span>;
+<a href=#118 id=118 data-nosnippet>118</a>            <span class="kw">let </span>relation = <span class="kw">if </span>fixed {
+<a href=#119 id=119 data-nosnippet>119</a>                IntegerRelation::Equal
+<a href=#120 id=120 data-nosnippet>120</a>            } <span class="kw">else if </span><span class="self">self</span>.minimise {
+<a href=#121 id=121 data-nosnippet>121</a>                IntegerRelation::Less
+<a href=#122 id=122 data-nosnippet>122</a>            } <span class="kw">else </span>{
+<a href=#123 id=123 data-nosnippet>123</a>                IntegerRelation::Greater
+<a href=#124 id=124 data-nosnippet>124</a>            };
+<a href=#125 id=125 data-nosnippet>125</a>            <span class="kw">return </span><span class="prelude-val">Ok</span>(<span class="macro">vec!</span>[objective_comparison(
+<a href=#126 id=126 data-nosnippet>126</a>                <span class="kw-2">&amp;</span><span class="self">self</span>.value,
+<a href=#127 id=127 data-nosnippet>127</a>                relation,
+<a href=#128 id=128 data-nosnippet>128</a>                bound,
+<a href=#129 id=129 data-nosnippet>129</a>                <span class="self">self</span>.selection.algorithm,
+<a href=#130 id=130 data-nosnippet>130</a>                instance,
+<a href=#131 id=131 data-nosnippet>131</a>                variables,
+<a href=#132 id=132 data-nosnippet>132</a>                cache,
+<a href=#133 id=133 data-nosnippet>133</a>            )<span class="question-mark">?</span>]);
+<a href=#134 id=134 data-nosnippet>134</a>        }
+<a href=#135 id=135 data-nosnippet>135</a>        <span class="kw">let </span>bound = current - <span class="number">1</span>;
+<a href=#136 id=136 data-nosnippet>136</a>        <span class="kw">let </span><span class="kw-2">mut </span>cnf = Cnf::new();
+<a href=#137 id=137 data-nosnippet>137</a>        <span class="macro">macro_rules!</span> tighten {
+<a href=#138 id=138 data-nosnippet>138</a>            (<span class="macro-nonterminal">$encoder</span>:expr) =&gt; {{
+<a href=#139 id=139 data-nosnippet>139</a>                <span class="macro-nonterminal">$encoder
+<a href=#140 id=140 data-nosnippet>140</a>                    </span>.encode_ub_change(bound..=bound, <span class="kw-2">&amp;mut </span>cnf, instance.var_manager_mut())
+<a href=#141 id=141 data-nosnippet>141</a>                    .map_err(|error| {
+<a href=#142 id=142 data-nosnippet>142</a>                        SolverError::Runtime(<span class="macro">format!</span>(
+<a href=#143 id=143 data-nosnippet>143</a>                            <span class="string">"Incremental objective encoding failed: {error}"
+<a href=#144 id=144 data-nosnippet>144</a>                        </span>))
+<a href=#145 id=145 data-nosnippet>145</a>                    })<span class="question-mark">?</span>;
+<a href=#146 id=146 data-nosnippet>146</a>                <span class="macro-nonterminal">$encoder</span>.enforce_ub(bound).map_err(|error| {
+<a href=#147 id=147 data-nosnippet>147</a>                    SolverError::Runtime(<span class="macro">format!</span>(<span class="string">"Incremental objective bound failed: {error}"</span>))
+<a href=#148 id=148 data-nosnippet>148</a>                })<span class="question-mark">?
+<a href=#149 id=149 data-nosnippet>149</a>            </span>}};
+<a href=#150 id=150 data-nosnippet>150</a>        }
+<a href=#151 id=151 data-nosnippet>151</a>        <span class="kw">let </span>units = <span class="kw">match </span><span class="kw-2">&amp;mut </span><span class="self">self</span>.encoder {
+<a href=#152 id=152 data-nosnippet>152</a>            UpperEncoder::Totalizer(encoder) =&gt; <span class="macro">tighten!</span>(encoder),
+<a href=#153 id=153 data-nosnippet>153</a>            UpperEncoder::Watchdog(encoder) =&gt; <span class="macro">tighten!</span>(encoder),
+<a href=#154 id=154 data-nosnippet>154</a>            UpperEncoder::OneShot =&gt; <span class="macro">unreachable!</span>(<span class="string">"handled above"</span>),
+<a href=#155 id=155 data-nosnippet>155</a>        };
+<a href=#156 id=156 data-nosnippet>156</a>        <span class="kw">for </span>clause <span class="kw">in </span>cnf {
+<a href=#157 id=157 data-nosnippet>157</a>            instance.add_clause(clause);
+<a href=#158 id=158 data-nosnippet>158</a>        }
+<a href=#159 id=159 data-nosnippet>159</a>        <span class="comment">// Enforcement literals are transient: DPW control bits can change between bounds.
+<a href=#160 id=160 data-nosnippet>160</a>        </span><span class="prelude-val">Ok</span>(units)
+<a href=#161 id=161 data-nosnippet>161</a>    }
+<a href=#162 id=162 data-nosnippet>162</a>}
 </code></pre></div></section></main></body></html>

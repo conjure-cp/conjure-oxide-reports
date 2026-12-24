@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"fn":["instantiate_enum_types","instantiate_model","instantiate_model_with","validate_instantiation_conditions"]};
+window.SIDEBAR_ITEMS = {"fn":["check_where_category","instantiate_enum_types","instantiate_model","instantiate_model_with","validate_instantiation_conditions"]};
