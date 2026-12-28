@@ -1,6 +1,6 @@
 # RustDoc Coverage Report
 
-Commit: [54f414f39312718956dc6fcb95be820574c6446d](https://github.com/conjure-cp/conjure-oxide/commit/54f414f39312718956dc6fcb95be820574c6446d)
+Commit: [e996faf5163ccc875e29b2ff25afc4476f81dffa](https://github.com/conjure-cp/conjure-oxide/commit/e996faf5163ccc875e29b2ff25afc4476f81dffa)
 
 **conjure-cp:** 96% documented -- 55/57
 **conjure-cp-cli:** 51% documented -- 132/258
