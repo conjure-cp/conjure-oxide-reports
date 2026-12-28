@@ -1,10 +1,10 @@
 # RustDoc Coverage Report
 
 PR: [#2196](https://github.com/conjure-cp/conjure-oxide/pull/2196)
-Commit: [404c75fd50460321d1f57470bd5c213b24869af5](https://github.com/conjure-cp/conjure-oxide/commit/404c75fd50460321d1f57470bd5c213b24869af5)
+Commit: [f57bfde4030dd16436c407973d63935bd7dd13de](https://github.com/conjure-cp/conjure-oxide/commit/f57bfde4030dd16436c407973d63935bd7dd13de)
 
 **conjure-cp:** 96% documented -- 55/57
-**conjure-cp-cli:** 51% documented -- 131/258
+**conjure-cp-cli:** 51% documented -- 132/258
 **conjure-cp-core:** 56% documented -- 701/1254
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
@@ -37,7 +37,7 @@ Commit: [404c75fd50460321d1f57470bd5c213b24869af5](https://github.com/conjure-cp
 | crates/conjure-cp-cli/src/pretty.rs                | ❌ 40% *(2/5)*      |
 | crates/conjure-cp-cli/src/stats.rs                 | ❌ 43% *(28/65)*    |
 | crates/conjure-cp-cli/src/test_solve.rs            | ❌ 50% *(3/6)*      |
-| crates/conjure-cp-cli/src/cli.rs                   | ❌ 56% *(40/71)*    |
+| crates/conjure-cp-cli/src/cli.rs                   | ❌ 58% *(41/71)*    |
 | crates/conjure-cp-cli/src/solve.rs                 | ❌ 58% *(15/26)*    |
 | crates/conjure-cp-cli/src/utils/json.rs            | ❌ 67% *(2/3)*      |
 | crates/conjure-cp-cli/src/find_conjure.rs          | ✅ 100% *(1/1)*     |
