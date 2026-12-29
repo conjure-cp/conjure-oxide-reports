@@ -109,7 +109,7 @@
 <a href=#109 id=109 data-nosnippet>109</a>
 <a href=#110 id=110 data-nosnippet>110</a><span class="doccomment">/// Expression's DeclarationPtr traversal treats a comprehension as opaque. Rebind
 <a href=#111 id=111 data-nosnippet>111</a>/// its body and qualifier pointers explicitly, including conditions that open scopes.
-<a href=#112 id=112 data-nosnippet>112</a></span><span class="kw">fn </span>rebind_comprehension_references(
+<a href=#112 id=112 data-nosnippet>112</a></span><span class="kw">pub</span>(<span class="kw">crate</span>) <span class="kw">fn </span>rebind_comprehension_references(
 <a href=#113 id=113 data-nosnippet>113</a>    expr: Expression,
 <a href=#114 id=114 data-nosnippet>114</a>    tables: <span class="kw-2">&amp;</span>HashMap&lt;ObjId, SymbolTablePtr&gt;,
 <a href=#115 id=115 data-nosnippet>115</a>    declarations: <span class="kw-2">&amp;</span>HashMap&lt;ObjId, DeclarationPtr&gt;,
@@ -211,7 +211,7 @@
 <a href=#211 id=211 data-nosnippet>211</a>        });
 <a href=#212 id=212 data-nosnippet>212</a>
 <a href=#213 id=213 data-nosnippet>213</a>    <span class="comment">// `Range&lt;T&gt;` does not participate in the generic biplate traversal, so recurse through
-<a href=#214 id=214 data-nosnippet>214</a>    // unresolved domain structure once to rewrite symbolic integer bounds.
+<a href=#214 id=214 data-nosnippet>214</a>    // unresolved domain structure once to rewrite symbolic integer and enum bounds.
 <a href=#215 id=215 data-nosnippet>215</a>    </span>rewrite_int_ranges_in_domain_ptr(<span class="kw-2">&amp;mut </span>rewritten, replacements_by_id, replacements_by_name);
 <a href=#216 id=216 data-nosnippet>216</a>
 <a href=#217 id=217 data-nosnippet>217</a>    rewritten
@@ -355,47 +355,73 @@
 <a href=#355 id=355 data-nosnippet>355</a>            );
 <a href=#356 id=356 data-nosnippet>356</a>            rewrite_int_ranges_in_domain_ptr(inner, replacements_by_id, replacements_by_name);
 <a href=#357 id=357 data-nosnippet>357</a>        }
-<a href=#358 id=358 data-nosnippet>358</a>        UnresolvedDomain::EnumeratedType(<span class="kw">_</span>, <span class="kw">_</span>) | UnresolvedDomain::UnnamedType(<span class="kw">_</span>) =&gt; {}
-<a href=#359 id=359 data-nosnippet>359</a>        UnresolvedDomain::Reference(<span class="kw">_</span>) =&gt; {}
-<a href=#360 id=360 data-nosnippet>360</a>    }
-<a href=#361 id=361 data-nosnippet>361</a>}
-<a href=#362 id=362 data-nosnippet>362</a>
-<a href=#363 id=363 data-nosnippet>363</a><span class="kw">fn </span>rewrite_int_range(
-<a href=#364 id=364 data-nosnippet>364</a>    range: <span class="kw-2">&amp;mut </span>Range&lt;IntVal&gt;,
-<a href=#365 id=365 data-nosnippet>365</a>    replacements_by_id: <span class="kw-2">&amp;</span>HashMap&lt;ObjId, DeclarationPtr&gt;,
-<a href=#366 id=366 data-nosnippet>366</a>    replacements_by_name: <span class="kw-2">&amp;</span>HashMap&lt;Name, DeclarationPtr&gt;,
-<a href=#367 id=367 data-nosnippet>367</a>) {
-<a href=#368 id=368 data-nosnippet>368</a>    <span class="kw">match </span>range {
-<a href=#369 id=369 data-nosnippet>369</a>        Range::Single(value) | Range::UnboundedL(value) | Range::UnboundedR(value) =&gt; {
-<a href=#370 id=370 data-nosnippet>370</a>            rewrite_int_value(value, replacements_by_id, replacements_by_name);
-<a href=#371 id=371 data-nosnippet>371</a>        }
-<a href=#372 id=372 data-nosnippet>372</a>        Range::Bounded(lower, upper) =&gt; {
-<a href=#373 id=373 data-nosnippet>373</a>            rewrite_int_value(lower, replacements_by_id, replacements_by_name);
-<a href=#374 id=374 data-nosnippet>374</a>            rewrite_int_value(upper, replacements_by_id, replacements_by_name);
-<a href=#375 id=375 data-nosnippet>375</a>        }
-<a href=#376 id=376 data-nosnippet>376</a>        Range::Unbounded =&gt; {}
-<a href=#377 id=377 data-nosnippet>377</a>    }
-<a href=#378 id=378 data-nosnippet>378</a>}
-<a href=#379 id=379 data-nosnippet>379</a>
-<a href=#380 id=380 data-nosnippet>380</a><span class="kw">fn </span>rewrite_int_value(
-<a href=#381 id=381 data-nosnippet>381</a>    int_val: <span class="kw-2">&amp;mut </span>IntVal,
-<a href=#382 id=382 data-nosnippet>382</a>    replacements_by_id: <span class="kw-2">&amp;</span>HashMap&lt;ObjId, DeclarationPtr&gt;,
-<a href=#383 id=383 data-nosnippet>383</a>    replacements_by_name: <span class="kw-2">&amp;</span>HashMap&lt;Name, DeclarationPtr&gt;,
-<a href=#384 id=384 data-nosnippet>384</a>) {
-<a href=#385 id=385 data-nosnippet>385</a>    <span class="kw">match </span>int_val {
-<a href=#386 id=386 data-nosnippet>386</a>        IntVal::Reference(reference) =&gt; {
-<a href=#387 id=387 data-nosnippet>387</a>            <span class="kw-2">*</span>reference =
-<a href=#388 id=388 data-nosnippet>388</a>                replace_reference(reference.clone(), replacements_by_id, replacements_by_name);
-<a href=#389 id=389 data-nosnippet>389</a>        }
-<a href=#390 id=390 data-nosnippet>390</a>        IntVal::Expr(expr) =&gt; {
-<a href=#391 id=391 data-nosnippet>391</a>            <span class="kw">let </span>rewritten = replace_declaration_ptrs_in_expr(
-<a href=#392 id=392 data-nosnippet>392</a>                (<span class="kw-2">**</span>expr).clone(),
-<a href=#393 id=393 data-nosnippet>393</a>                replacements_by_id,
-<a href=#394 id=394 data-nosnippet>394</a>                replacements_by_name,
-<a href=#395 id=395 data-nosnippet>395</a>            );
-<a href=#396 id=396 data-nosnippet>396</a>            <span class="kw-2">*</span>expr = Moo::new(rewritten);
-<a href=#397 id=397 data-nosnippet>397</a>        }
-<a href=#398 id=398 data-nosnippet>398</a>        IntVal::Const(<span class="kw">_</span>) =&gt; {}
-<a href=#399 id=399 data-nosnippet>399</a>    }
-<a href=#400 id=400 data-nosnippet>400</a>}
+<a href=#358 id=358 data-nosnippet>358</a>        UnresolvedDomain::EnumeratedType(<span class="kw">_</span>, ranges) =&gt; {
+<a href=#359 id=359 data-nosnippet>359</a>            <span class="kw">for </span>range <span class="kw">in </span>ranges {
+<a href=#360 id=360 data-nosnippet>360</a>                for_each_bound(range, |bound| {
+<a href=#361 id=361 data-nosnippet>361</a>                    bound.<span class="number">0 </span>= replace_reference(
+<a href=#362 id=362 data-nosnippet>362</a>                        bound.<span class="number">0</span>.clone(),
+<a href=#363 id=363 data-nosnippet>363</a>                        replacements_by_id,
+<a href=#364 id=364 data-nosnippet>364</a>                        replacements_by_name,
+<a href=#365 id=365 data-nosnippet>365</a>                    );
+<a href=#366 id=366 data-nosnippet>366</a>                });
+<a href=#367 id=367 data-nosnippet>367</a>            }
+<a href=#368 id=368 data-nosnippet>368</a>        }
+<a href=#369 id=369 data-nosnippet>369</a>        UnresolvedDomain::UnnamedType(<span class="kw">_</span>) =&gt; {}
+<a href=#370 id=370 data-nosnippet>370</a>        UnresolvedDomain::LettingApplication(call) =&gt; {
+<a href=#371 id=371 data-nosnippet>371</a>            <span class="kw">for </span>argument <span class="kw">in </span><span class="kw-2">&amp;mut </span>Moo::make_mut(call).arguments {
+<a href=#372 id=372 data-nosnippet>372</a>                <span class="kw">if let </span><span class="kw">crate</span>::ast::LettingArgument::Domain(domain) = argument {
+<a href=#373 id=373 data-nosnippet>373</a>                    rewrite_int_ranges_in_domain_ptr(
+<a href=#374 id=374 data-nosnippet>374</a>                        domain,
+<a href=#375 id=375 data-nosnippet>375</a>                        replacements_by_id,
+<a href=#376 id=376 data-nosnippet>376</a>                        replacements_by_name,
+<a href=#377 id=377 data-nosnippet>377</a>                    );
+<a href=#378 id=378 data-nosnippet>378</a>                }
+<a href=#379 id=379 data-nosnippet>379</a>            }
+<a href=#380 id=380 data-nosnippet>380</a>        }
+<a href=#381 id=381 data-nosnippet>381</a>        UnresolvedDomain::Reference(<span class="kw">_</span>) =&gt; {}
+<a href=#382 id=382 data-nosnippet>382</a>    }
+<a href=#383 id=383 data-nosnippet>383</a>}
+<a href=#384 id=384 data-nosnippet>384</a>
+<a href=#385 id=385 data-nosnippet>385</a><span class="kw">fn </span>rewrite_int_range(
+<a href=#386 id=386 data-nosnippet>386</a>    range: <span class="kw-2">&amp;mut </span>Range&lt;IntVal&gt;,
+<a href=#387 id=387 data-nosnippet>387</a>    replacements_by_id: <span class="kw-2">&amp;</span>HashMap&lt;ObjId, DeclarationPtr&gt;,
+<a href=#388 id=388 data-nosnippet>388</a>    replacements_by_name: <span class="kw-2">&amp;</span>HashMap&lt;Name, DeclarationPtr&gt;,
+<a href=#389 id=389 data-nosnippet>389</a>) {
+<a href=#390 id=390 data-nosnippet>390</a>    for_each_bound(range, |v| {
+<a href=#391 id=391 data-nosnippet>391</a>        rewrite_int_value(v, replacements_by_id, replacements_by_name)
+<a href=#392 id=392 data-nosnippet>392</a>    });
+<a href=#393 id=393 data-nosnippet>393</a>}
+<a href=#394 id=394 data-nosnippet>394</a>
+<a href=#395 id=395 data-nosnippet>395</a><span class="kw">fn </span>for_each_bound&lt;T&gt;(range: <span class="kw-2">&amp;mut </span>Range&lt;T&gt;, <span class="kw-2">mut </span>apply: <span class="kw">impl </span>FnMut(<span class="kw-2">&amp;mut </span>T)) {
+<a href=#396 id=396 data-nosnippet>396</a>    <span class="kw">match </span>range {
+<a href=#397 id=397 data-nosnippet>397</a>        Range::Single(value) | Range::UnboundedL(value) | Range::UnboundedR(value) =&gt; apply(value),
+<a href=#398 id=398 data-nosnippet>398</a>        Range::Bounded(lower, upper) =&gt; {
+<a href=#399 id=399 data-nosnippet>399</a>            apply(lower);
+<a href=#400 id=400 data-nosnippet>400</a>            apply(upper);
+<a href=#401 id=401 data-nosnippet>401</a>        }
+<a href=#402 id=402 data-nosnippet>402</a>        Range::Unbounded =&gt; {}
+<a href=#403 id=403 data-nosnippet>403</a>    }
+<a href=#404 id=404 data-nosnippet>404</a>}
+<a href=#405 id=405 data-nosnippet>405</a>
+<a href=#406 id=406 data-nosnippet>406</a><span class="kw">fn </span>rewrite_int_value(
+<a href=#407 id=407 data-nosnippet>407</a>    int_val: <span class="kw-2">&amp;mut </span>IntVal,
+<a href=#408 id=408 data-nosnippet>408</a>    replacements_by_id: <span class="kw-2">&amp;</span>HashMap&lt;ObjId, DeclarationPtr&gt;,
+<a href=#409 id=409 data-nosnippet>409</a>    replacements_by_name: <span class="kw-2">&amp;</span>HashMap&lt;Name, DeclarationPtr&gt;,
+<a href=#410 id=410 data-nosnippet>410</a>) {
+<a href=#411 id=411 data-nosnippet>411</a>    <span class="kw">match </span>int_val {
+<a href=#412 id=412 data-nosnippet>412</a>        IntVal::Reference(reference) =&gt; {
+<a href=#413 id=413 data-nosnippet>413</a>            <span class="kw-2">*</span>reference =
+<a href=#414 id=414 data-nosnippet>414</a>                replace_reference(reference.clone(), replacements_by_id, replacements_by_name);
+<a href=#415 id=415 data-nosnippet>415</a>        }
+<a href=#416 id=416 data-nosnippet>416</a>        IntVal::Expr(expr) =&gt; {
+<a href=#417 id=417 data-nosnippet>417</a>            <span class="kw">let </span>rewritten = replace_declaration_ptrs_in_expr(
+<a href=#418 id=418 data-nosnippet>418</a>                (<span class="kw-2">**</span>expr).clone(),
+<a href=#419 id=419 data-nosnippet>419</a>                replacements_by_id,
+<a href=#420 id=420 data-nosnippet>420</a>                replacements_by_name,
+<a href=#421 id=421 data-nosnippet>421</a>            );
+<a href=#422 id=422 data-nosnippet>422</a>            <span class="kw-2">*</span>expr = Moo::new(rewritten);
+<a href=#423 id=423 data-nosnippet>423</a>        }
+<a href=#424 id=424 data-nosnippet>424</a>        IntVal::Const(<span class="kw">_</span>) =&gt; {}
+<a href=#425 id=425 data-nosnippet>425</a>    }
+<a href=#426 id=426 data-nosnippet>426</a>}
 </code></pre></div></section></main></body></html>

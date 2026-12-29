@@ -82,7 +82,7 @@
 <a href=#82 id=82 data-nosnippet>82</a>            <span class="string">"identifier" </span>=&gt; {
 <a href=#83 id=83 data-nosnippet>83</a>                <span class="kw">let </span>spelling = <span class="kw-2">&amp;</span>ctx.source_code[node.byte_range()];
 <a href=#84 id=84 data-nosnippet>84</a>                <span class="kw">let </span>name = Name::user(spelling);
-<a href=#85 id=85 data-nosnippet>85</a>                <span class="kw">if </span>is_keyword_identifier(spelling) || model.symbols().lookup(<span class="kw-2">&amp;</span>name).is_some() {
+<a href=#85 id=85 data-nosnippet>85</a>                <span class="kw">if </span>is_keyword_identifier(spelling) || ctx.is_declared(<span class="kw-2">&amp;</span>name) {
 <a href=#86 id=86 data-nosnippet>86</a>                    ctx.record_error(RecoverableParseError::new(
 <a href=#87 id=87 data-nosnippet>87</a>                        <span class="macro">format!</span>(<span class="string">"Invalid or duplicate enum name '{name}'"</span>),
 <a href=#88 id=88 data-nosnippet>88</a>                        <span class="prelude-val">Some</span>(node.range()),
@@ -171,47 +171,45 @@
 <a href=#171 id=171 data-nosnippet>171</a>        }
 <a href=#172 id=172 data-nosnippet>172</a>
 <a href=#173 id=173 data-nosnippet>173</a>        <span class="comment">// Check for duplicate declaration across statements
-<a href=#174 id=174 data-nosnippet>174</a>        </span><span class="kw">if let </span><span class="prelude-val">Some</span>(symbols) = <span class="kw-2">&amp;</span>ctx.symbols
-<a href=#175 id=175 data-nosnippet>175</a>            &amp;&amp; symbols.read().lookup(<span class="kw-2">&amp;</span>name).is_some()
-<a href=#176 id=176 data-nosnippet>176</a>        {
-<a href=#177 id=177 data-nosnippet>177</a>            <span class="kw">let </span>previous_line = ctx.lookup_decl_line(<span class="kw-2">&amp;</span>name);
-<a href=#178 id=178 data-nosnippet>178</a>            ctx.errors.push(RecoverableParseError::new(
-<a href=#179 id=179 data-nosnippet>179</a>                <span class="kw">match </span>previous_line {
-<a href=#180 id=180 data-nosnippet>180</a>                    <span class="prelude-val">Some</span>(line) =&gt; <span class="macro">format!</span>(
-<a href=#181 id=181 data-nosnippet>181</a>                        <span class="string">"Variable '{}' is already declared in a previous statement on line {}"</span>,
-<a href=#182 id=182 data-nosnippet>182</a>                        variable_name, line
-<a href=#183 id=183 data-nosnippet>183</a>                    ),
-<a href=#184 id=184 data-nosnippet>184</a>                    <span class="prelude-val">None </span>=&gt; <span class="macro">format!</span>(
-<a href=#185 id=185 data-nosnippet>185</a>                        <span class="string">"Variable '{}' is already declared in a previous statement"</span>,
-<a href=#186 id=186 data-nosnippet>186</a>                        variable_name
-<a href=#187 id=187 data-nosnippet>187</a>                    ),
-<a href=#188 id=188 data-nosnippet>188</a>                },
-<a href=#189 id=189 data-nosnippet>189</a>                <span class="prelude-val">Some</span>(variable.range()),
-<a href=#190 id=190 data-nosnippet>190</a>            ));
-<a href=#191 id=191 data-nosnippet>191</a>            <span class="comment">// don't return here, as we can still add the other variables to the symbol table
-<a href=#192 id=192 data-nosnippet>192</a>            </span><span class="kw">continue</span>;
-<a href=#193 id=193 data-nosnippet>193</a>        }
-<a href=#194 id=194 data-nosnippet>194</a>
-<a href=#195 id=195 data-nosnippet>195</a>        vars.insert(name.clone(), domain.clone());
-<a href=#196 id=196 data-nosnippet>196</a>        <span class="kw">let </span>hover = HoverInfo {
-<a href=#197 id=197 data-nosnippet>197</a>            description: <span class="macro">format!</span>(
-<a href=#198 id=198 data-nosnippet>198</a>                <span class="string">"{} variable: {variable_name}"</span>,
-<a href=#199 id=199 data-nosnippet>199</a>                <span class="kw">match </span>symbol_kind {
-<a href=#200 id=200 data-nosnippet>200</a>                    SymbolKind::FindVar <span class="kw">if </span>auxiliary_find =&gt; <span class="string">"FindAux"</span>,
-<a href=#201 id=201 data-nosnippet>201</a>                    SymbolKind::FindVar =&gt; <span class="string">"Find"</span>,
-<a href=#202 id=202 data-nosnippet>202</a>                    SymbolKind::GivenVar =&gt; <span class="string">"Given"</span>,
-<a href=#203 id=203 data-nosnippet>203</a>                    <span class="kw">_ </span>=&gt; <span class="string">"Declaration"</span>,
-<a href=#204 id=204 data-nosnippet>204</a>                }
-<a href=#205 id=205 data-nosnippet>205</a>            ),
-<a href=#206 id=206 data-nosnippet>206</a>            doc_key: <span class="prelude-val">None</span>,
-<a href=#207 id=207 data-nosnippet>207</a>            kind: <span class="prelude-val">Some</span>(symbol_kind),
-<a href=#208 id=208 data-nosnippet>208</a>            ty: <span class="prelude-val">Some</span>(domain.to_string()),
-<a href=#209 id=209 data-nosnippet>209</a>            decl_span: <span class="prelude-val">None</span>,
-<a href=#210 id=210 data-nosnippet>210</a>        };
-<a href=#211 id=211 data-nosnippet>211</a>        <span class="kw">let </span>span_id = span_with_hover(<span class="kw-2">&amp;</span>variable, ctx.source_code, ctx.source_map, hover);
-<a href=#212 id=212 data-nosnippet>212</a>        ctx.save_decl_span(name, span_id);
-<a href=#213 id=213 data-nosnippet>213</a>    }
-<a href=#214 id=214 data-nosnippet>214</a>
-<a href=#215 id=215 data-nosnippet>215</a>    <span class="prelude-val">Ok</span>(vars)
-<a href=#216 id=216 data-nosnippet>216</a>}
+<a href=#174 id=174 data-nosnippet>174</a>        </span><span class="kw">if </span>ctx.is_declared(<span class="kw-2">&amp;</span>name) {
+<a href=#175 id=175 data-nosnippet>175</a>            <span class="kw">let </span>previous_line = ctx.lookup_decl_line(<span class="kw-2">&amp;</span>name);
+<a href=#176 id=176 data-nosnippet>176</a>            ctx.errors.push(RecoverableParseError::new(
+<a href=#177 id=177 data-nosnippet>177</a>                <span class="kw">match </span>previous_line {
+<a href=#178 id=178 data-nosnippet>178</a>                    <span class="prelude-val">Some</span>(line) =&gt; <span class="macro">format!</span>(
+<a href=#179 id=179 data-nosnippet>179</a>                        <span class="string">"Variable '{}' is already declared in a previous statement on line {}"</span>,
+<a href=#180 id=180 data-nosnippet>180</a>                        variable_name, line
+<a href=#181 id=181 data-nosnippet>181</a>                    ),
+<a href=#182 id=182 data-nosnippet>182</a>                    <span class="prelude-val">None </span>=&gt; <span class="macro">format!</span>(
+<a href=#183 id=183 data-nosnippet>183</a>                        <span class="string">"Variable '{}' is already declared in a previous statement"</span>,
+<a href=#184 id=184 data-nosnippet>184</a>                        variable_name
+<a href=#185 id=185 data-nosnippet>185</a>                    ),
+<a href=#186 id=186 data-nosnippet>186</a>                },
+<a href=#187 id=187 data-nosnippet>187</a>                <span class="prelude-val">Some</span>(variable.range()),
+<a href=#188 id=188 data-nosnippet>188</a>            ));
+<a href=#189 id=189 data-nosnippet>189</a>            <span class="comment">// don't return here, as we can still add the other variables to the symbol table
+<a href=#190 id=190 data-nosnippet>190</a>            </span><span class="kw">continue</span>;
+<a href=#191 id=191 data-nosnippet>191</a>        }
+<a href=#192 id=192 data-nosnippet>192</a>
+<a href=#193 id=193 data-nosnippet>193</a>        vars.insert(name.clone(), domain.clone());
+<a href=#194 id=194 data-nosnippet>194</a>        <span class="kw">let </span>hover = HoverInfo {
+<a href=#195 id=195 data-nosnippet>195</a>            description: <span class="macro">format!</span>(
+<a href=#196 id=196 data-nosnippet>196</a>                <span class="string">"{} variable: {variable_name}"</span>,
+<a href=#197 id=197 data-nosnippet>197</a>                <span class="kw">match </span>symbol_kind {
+<a href=#198 id=198 data-nosnippet>198</a>                    SymbolKind::FindVar <span class="kw">if </span>auxiliary_find =&gt; <span class="string">"FindAux"</span>,
+<a href=#199 id=199 data-nosnippet>199</a>                    SymbolKind::FindVar =&gt; <span class="string">"Find"</span>,
+<a href=#200 id=200 data-nosnippet>200</a>                    SymbolKind::GivenVar =&gt; <span class="string">"Given"</span>,
+<a href=#201 id=201 data-nosnippet>201</a>                    <span class="kw">_ </span>=&gt; <span class="string">"Declaration"</span>,
+<a href=#202 id=202 data-nosnippet>202</a>                }
+<a href=#203 id=203 data-nosnippet>203</a>            ),
+<a href=#204 id=204 data-nosnippet>204</a>            doc_key: <span class="prelude-val">None</span>,
+<a href=#205 id=205 data-nosnippet>205</a>            kind: <span class="prelude-val">Some</span>(symbol_kind),
+<a href=#206 id=206 data-nosnippet>206</a>            ty: <span class="prelude-val">Some</span>(domain.to_string()),
+<a href=#207 id=207 data-nosnippet>207</a>            decl_span: <span class="prelude-val">None</span>,
+<a href=#208 id=208 data-nosnippet>208</a>        };
+<a href=#209 id=209 data-nosnippet>209</a>        <span class="kw">let </span>span_id = span_with_hover(<span class="kw-2">&amp;</span>variable, ctx.source_code, ctx.source_map, hover);
+<a href=#210 id=210 data-nosnippet>210</a>        ctx.save_decl_span(name, span_id);
+<a href=#211 id=211 data-nosnippet>211</a>    }
+<a href=#212 id=212 data-nosnippet>212</a>
+<a href=#213 id=213 data-nosnippet>213</a>    <span class="prelude-val">Ok</span>(vars)
+<a href=#214 id=214 data-nosnippet>214</a>}
 </code></pre></div></section></main></body></html>
