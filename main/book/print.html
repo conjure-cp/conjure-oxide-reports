@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-9b811eb8.js";
+            window.path_to_searchindex_js = "searchindex-51df53bd.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d30021c6.js"></script>
+        <script src="toc-a3bc5d65.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -754,6 +754,85 @@ We still get all four solutions. A computed expression needs a finite
 scalar domain and cannot depend on a <code>findAux</code> variable.</p>
 <h3 id="sat-solver"><a class="header" href="#sat-solver">SAT Solver</a></h3>
 <p>Use <code>--solver sat</code> and select a compiled backend with <code>--sat-backend cadical</code> or <code>--sat-backend batsat</code>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="parameterised-lettings"><a class="header" href="#parameterised-lettings">Parameterised lettings</a></h1>
+<p>Suppose we want to say that we can get from vertex 1 to vertex 3 in two
+steps. We can give names to the two expressions we need.</p>
+<pre><code class="language-essence">letting Vertex be domain int(1..4)
+letting edges be {{1,2}, {2,3}, {3,4}}
+letting adjacent(u, v) be {u,v} in edges
+letting twoSteps(u, v) be
+    exists w : Vertex . adjacent(u,w) /\ adjacent(w,v)
+
+such that twoSteps(1,3)
+</code></pre>
+<p>We can also write <code>twoSteps(1, v be 3)</code> or <code>twoSteps(v be 3, u be 1)</code>.
+Positional arguments come first. Supply each argument exactly once.
+We use <code>be</code> to name an argument so that we can still pass a comparison
+such as <code>x = 1</code> as a Boolean value.</p>
+<h2 id="which-variable-do-we-mean"><a class="header" href="#which-variable-do-we-mean">Which variable do we mean?</a></h2>
+<p>What happens if we replace the constraint above with the following one?</p>
+<pre><code class="language-essence">such that forAll w : int(2..4) . twoSteps(1,w)
+</code></pre>
+<p>We want to reach the vertex <code>w</code> chosen by the <code>forAll</code>. The <code>w</code> in the
+definition of <code>twoSteps</code> is the intermediate vertex. We can see the
+difference by calling the intermediate vertex <code>x</code>.</p>
+<pre><code class="language-essence">such that forAll w : int(2..4) .
+    exists x : Vertex . {1,x} in edges /\ {x,w} in edges
+</code></pre>
+<p>The <code>edges</code> in <code>adjacent</code> always refers to the declaration in scope
+where we defined it. The arguments refer to names in scope at the
+application.</p>
+<p><code>conjure-oxide pretty</code> keeps both the definitions and the calls in the
+model. Conjure expands a call when it needs its value or domain. For
+example, expanding <code>twoSteps(1,3)</code> gives us an <code>exists</code> with two calls to
+<code>adjacent</code>. Each of those calls can be expanded in turn.</p>
+<h2 id="domains-as-arguments-and-results"><a class="header" href="#domains-as-arguments-and-results">Domains as arguments and results</a></h2>
+<p>We can use a parameterised letting wherever we would write a domain.</p>
+<pre><code class="language-essence">letting Prefix(n :: int) be domain int(1..n)
+letting Pair(D) be domain tuple(D,D)
+letting Vector(n, D) be domain matrix indexed by [Prefix(n)] of D
+
+find pairs : Vector(D be Pair(Prefix(5)), n be 3)
+</code></pre>
+<p>This gives us a matrix of three pairs of integers between 1 and 5.
+We can tell from the definition of <code>Vector</code> that <code>n</code> is an integer and
+<code>D</code> is a domain. For the same reason, <code>Pair(5)</code> is a type error.</p>
+<h2 id="what-do-we-check"><a class="header" href="#what-do-we-check">What do we check?</a></h2>
+<pre><code class="language-essence">letting same(x, y) be x = y
+letting isOne(x) be same(x,1)
+
+such that isOne(1), same(true,true)
+</code></pre>
+<p>The two arguments of <code>same</code> have to have the same type. We check this
+independently at each application. We can compare two Booleans even
+though the definition of <code>isOne</code> compares integers. We cannot compare
+an integer with a Boolean using <code>same(1,true)</code>.</p>
+<p>We can give a parameter a type with <code>::</code>. For a value result we can
+also use <code>:</code> to require membership of a domain.</p>
+<pre><code class="language-essence">letting double(i :: int) : int(1..10) be 2*i
+letting x be catchUndefined(double(6), 0)
+</code></pre>
+<p>Here <code>x</code> is 0 because 12 is outside <code>int(1..10)</code>. The domain annotation
+applies to the whole result. A parameter can only have a type annotation.</p>
+<h2 id="what-if-we-dont-use-an-argument"><a class="header" href="#what-if-we-dont-use-an-argument">What if we don’t use an argument?</a></h2>
+<pre><code class="language-essence">letting first(x, y :: int) be x
+letting xs be [10,20]
+find i : int(1..3)
+such that first(10, xs[i]) = 10
+</code></pre>
+<p>All three values of <code>i</code> are solutions. The constraint expands to
+<code>10 = 10</code>, so we never need to look up <code>xs[3]</code>. We still check both
+arguments. Replacing <code>xs[i]</code> with <code>true</code> gives a type error.</p>
+<p>We also need to supply all the arguments of a parameterised letting
+before passing its result to another one. We can pass an ordinary
+Essence function as a value.</p>
+<pre><code class="language-essence">letting twice(f, x) be f(f(x))
+letting successor be function(1 --&gt; 2, 2 --&gt; 3)
+letting inc(x) be x+1
+such that twice(successor,inc(0)) = 3
+</code></pre>
+<p>Writing <code>twice(inc,1)</code> would leave <code>inc</code> without its argument.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="collection-comprehensions"><a class="header" href="#collection-comprehensions">Collection comprehensions</a></h1>
 <p>Suppose we have <code>letting xs be [2,1,2]</code>. We can use the same generator to
