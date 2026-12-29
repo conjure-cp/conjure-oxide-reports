@@ -118,7 +118,7 @@
 <a href=#118 id=118 data-nosnippet>118</a>    </span><span class="kw">pub fn </span>replace_root(<span class="kw-2">&amp;mut </span><span class="self">self</span>, new_root: Expression) -&gt; Expression {
 <a href=#119 id=119 data-nosnippet>119</a>        <span class="kw">let </span>Expression::Root(<span class="kw">_</span>, <span class="kw">_</span>) = new_root <span class="kw">else </span>{
 <a href=#120 id=120 data-nosnippet>120</a>            <span class="macro">tracing::error!</span>(new_root=<span class="question-mark">?</span>new_root,<span class="string">"new_root is not an Expression::Root"</span>);
-<a href=#121 id=121 data-nosnippet>121</a>            <span class="macro">panic!</span>(<span class="string">"new_root is not an Expression::Root"</span>);
+<a href=#121 id=121 data-nosnippet>121</a>            <span class="macro">bug!</span>(<span class="string">"new_root is not an Expression::Root"</span>);
 <a href=#122 id=122 data-nosnippet>122</a>        };
 <a href=#123 id=123 data-nosnippet>123</a>
 <a href=#124 id=124 data-nosnippet>124</a>        std::mem::replace(<span class="self">self</span>.root_mut_unchecked(), new_root)
@@ -345,29 +345,29 @@
 <a href=#345 id=345 data-nosnippet>345</a>        <span class="kw">let </span>self2 = <span class="self">self</span>.clone();
 <a href=#346 id=346 data-nosnippet>346</a>        <span class="kw">let </span>ctx = Box::new(<span class="kw">move </span>|x| {
 <a href=#347 id=347 data-nosnippet>347</a>            <span class="kw">let </span>Tree::Many(xs) = x <span class="kw">else </span>{
-<a href=#348 id=348 data-nosnippet>348</a>                <span class="macro">panic!</span>(<span class="string">"Expected a tree with six children"</span>);
+<a href=#348 id=348 data-nosnippet>348</a>                <span class="macro">bug!</span>(<span class="string">"Expected a tree with six children"</span>);
 <a href=#349 id=349 data-nosnippet>349</a>            };
 <a href=#350 id=350 data-nosnippet>350</a>            <span class="kw">if </span>xs.len() != <span class="number">6 </span>{
-<a href=#351 id=351 data-nosnippet>351</a>                <span class="macro">panic!</span>(<span class="string">"Expected a tree with six children"</span>);
+<a href=#351 id=351 data-nosnippet>351</a>                <span class="macro">bug!</span>(<span class="string">"Expected a tree with six children"</span>);
 <a href=#352 id=352 data-nosnippet>352</a>            }
 <a href=#353 id=353 data-nosnippet>353</a>
 <a href=#354 id=354 data-nosnippet>354</a>            <span class="kw">let </span>Tree::One(root) = xs[<span class="number">0</span>].clone() <span class="kw">else </span>{
-<a href=#355 id=355 data-nosnippet>355</a>                <span class="macro">panic!</span>(<span class="string">"Expected root expression tree"</span>);
+<a href=#355 id=355 data-nosnippet>355</a>                <span class="macro">bug!</span>(<span class="string">"Expected root expression tree"</span>);
 <a href=#356 id=356 data-nosnippet>356</a>            };
 <a href=#357 id=357 data-nosnippet>357</a>
 <a href=#358 id=358 data-nosnippet>358</a>            <span class="kw">let </span>Tree::Many(instantiation_conditions) = xs[<span class="number">1</span>].clone() <span class="kw">else </span>{
-<a href=#359 id=359 data-nosnippet>359</a>                <span class="macro">panic!</span>(<span class="string">"Expected instantiation-condition expression tree"</span>);
+<a href=#359 id=359 data-nosnippet>359</a>                <span class="macro">bug!</span>(<span class="string">"Expected instantiation-condition expression tree"</span>);
 <a href=#360 id=360 data-nosnippet>360</a>            };
 <a href=#361 id=361 data-nosnippet>361</a>            <span class="kw">let </span>symtab = symtab_ctx(xs[<span class="number">2</span>].clone());
 <a href=#362 id=362 data-nosnippet>362</a>            <span class="kw">let </span>dominance = <span class="kw">match </span>xs[<span class="number">3</span>].clone() {
 <a href=#363 id=363 data-nosnippet>363</a>                Tree::One(expr) =&gt; <span class="prelude-val">Some</span>(expr),
 <a href=#364 id=364 data-nosnippet>364</a>                Tree::Zero =&gt; <span class="prelude-val">None</span>,
-<a href=#365 id=365 data-nosnippet>365</a>                <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"Expected dominance tree"</span>),
+<a href=#365 id=365 data-nosnippet>365</a>                <span class="kw">_ </span>=&gt; <span class="macro">bug!</span>(<span class="string">"Expected dominance tree"</span>),
 <a href=#366 id=366 data-nosnippet>366</a>            };
 <a href=#367 id=367 data-nosnippet>367</a>            <span class="kw">let </span>objective_expr = <span class="kw">match </span>xs[<span class="number">4</span>].clone() {
 <a href=#368 id=368 data-nosnippet>368</a>                Tree::One(expr) =&gt; <span class="prelude-val">Some</span>(expr),
 <a href=#369 id=369 data-nosnippet>369</a>                Tree::Zero =&gt; <span class="prelude-val">None</span>,
-<a href=#370 id=370 data-nosnippet>370</a>                <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"Expected objective tree"</span>),
+<a href=#370 id=370 data-nosnippet>370</a>                <span class="kw">_ </span>=&gt; <span class="macro">bug!</span>(<span class="string">"Expected objective tree"</span>),
 <a href=#371 id=371 data-nosnippet>371</a>            };
 <a href=#372 id=372 data-nosnippet>372</a>
 <a href=#373 id=373 data-nosnippet>373</a>            <span class="kw">let </span><span class="kw-2">mut </span>self3 = self2.clone();
@@ -381,7 +381,7 @@
 <a href=#381 id=381 data-nosnippet>381</a>                .into_iter()
 <a href=#382 id=382 data-nosnippet>382</a>                .map(|tree| <span class="kw">match </span>tree {
 <a href=#383 id=383 data-nosnippet>383</a>                    Tree::One(expr) =&gt; expr,
-<a href=#384 id=384 data-nosnippet>384</a>                    <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"Expected instantiation condition expression"</span>),
+<a href=#384 id=384 data-nosnippet>384</a>                    <span class="kw">_ </span>=&gt; <span class="macro">bug!</span>(<span class="string">"Expected instantiation condition expression"</span>),
 <a href=#385 id=385 data-nosnippet>385</a>                })
 <a href=#386 id=386 data-nosnippet>386</a>                .collect();
 <a href=#387 id=387 data-nosnippet>387</a>            <span class="kw-2">*</span>self3.symbols_mut() = symtab;
@@ -393,11 +393,11 @@
 <a href=#393 id=393 data-nosnippet>393</a>                        .into_iter()
 <a href=#394 id=394 data-nosnippet>394</a>                        .map(|item| <span class="kw">match </span>item {
 <a href=#395 id=395 data-nosnippet>395</a>                            Tree::One(expr) =&gt; expr,
-<a href=#396 id=396 data-nosnippet>396</a>                            <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"Expected branching expression"</span>),
+<a href=#396 id=396 data-nosnippet>396</a>                            <span class="kw">_ </span>=&gt; <span class="macro">bug!</span>(<span class="string">"Expected branching expression"</span>),
 <a href=#397 id=397 data-nosnippet>397</a>                        })
 <a href=#398 id=398 data-nosnippet>398</a>                        .collect(),
 <a href=#399 id=399 data-nosnippet>399</a>                ),
-<a href=#400 id=400 data-nosnippet>400</a>                <span class="kw">_ </span>=&gt; <span class="macro">panic!</span>(<span class="string">"Expected branching expression list"</span>),
+<a href=#400 id=400 data-nosnippet>400</a>                <span class="kw">_ </span>=&gt; <span class="macro">bug!</span>(<span class="string">"Expected branching expression list"</span>),
 <a href=#401 id=401 data-nosnippet>401</a>            };
 <a href=#402 id=402 data-nosnippet>402</a>            self3.objective = <span class="kw">match </span>(obj_direction, objective_expr) {
 <a href=#403 id=403 data-nosnippet>403</a>                (<span class="prelude-val">Some</span>(direction), <span class="prelude-val">Some</span>(expression)) =&gt; <span class="prelude-val">Some</span>(Objective {
@@ -427,7 +427,7 @@
 <a href=#427 id=427 data-nosnippet>427</a>        <span class="kw">let </span>tree = Tree::Many(atom_trees);
 <a href=#428 id=428 data-nosnippet>428</a>        <span class="kw">let </span>ctx = Box::new(<span class="kw">move </span>|atom_tree: Tree&lt;Atom&gt;| {
 <a href=#429 id=429 data-nosnippet>429</a>            <span class="kw">let </span>Tree::Many(atoms) = atom_tree <span class="kw">else </span>{
-<a href=#430 id=430 data-nosnippet>430</a>                <span class="macro">panic!</span>();
+<a href=#430 id=430 data-nosnippet>430</a>                <span class="macro">bug!</span>(<span class="string">"expected Tree::Many"</span>);
 <a href=#431 id=431 data-nosnippet>431</a>            };
 <a href=#432 id=432 data-nosnippet>432</a>
 <a href=#433 id=433 data-nosnippet>433</a>            <span class="macro">assert_eq!</span>(
@@ -462,7 +462,7 @@
 <a href=#462 id=462 data-nosnippet>462</a>        <span class="kw">let </span>self2 = <span class="self">self</span>.clone();
 <a href=#463 id=463 data-nosnippet>463</a>        <span class="kw">let </span>ctx = Box::new(<span class="kw">move </span>|x| {
 <a href=#464 id=464 data-nosnippet>464</a>            <span class="kw">let </span>Tree::Many(xs) = x <span class="kw">else </span>{
-<a href=#465 id=465 data-nosnippet>465</a>                <span class="macro">panic!</span>();
+<a href=#465 id=465 data-nosnippet>465</a>                <span class="macro">bug!</span>(<span class="string">"expected Tree::Many"</span>);
 <a href=#466 id=466 data-nosnippet>466</a>            };
 <a href=#467 id=467 data-nosnippet>467</a>
 <a href=#468 id=468 data-nosnippet>468</a>            <span class="kw">let </span>root = f1_ctx(xs[<span class="number">0</span>].clone());
@@ -679,7 +679,7 @@
 <a href=#679 id=679 data-nosnippet>679</a>            all_declarations
 <a href=#680 id=680 data-nosnippet>680</a>                .get(<span class="kw-2">&amp;</span>id)
 <a href=#681 id=681 data-nosnippet>681</a>                .unwrap_or_else(|| {
-<a href=#682 id=682 data-nosnippet>682</a>                    <span class="macro">panic!</span>(
+<a href=#682 id=682 data-nosnippet>682</a>                    <span class="macro">bug!</span>(
 <a href=#683 id=683 data-nosnippet>683</a>                        <span class="string">"A declaration used in the expression tree should exist in the symbol table. The missing declaration has id {id}."
 <a href=#684 id=684 data-nosnippet>684</a>                    </span>)
 <a href=#685 id=685 data-nosnippet>685</a>                })

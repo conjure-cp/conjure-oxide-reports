@@ -165,7 +165,7 @@
 <a href=#165 id=165 data-nosnippet>165</a>            <span class="kw">return </span><span class="self">self</span>.cached_weighted_threshold(algorithm, output, bound <span class="kw">as </span>i64, <span class="kw-2">&amp;</span>terms, <span class="kw-2">&amp;</span>[]);
 <a href=#166 id=166 data-nosnippet>166</a>        }
 <a href=#167 id=167 data-nosnippet>167</a>        <span class="kw">let </span>Term::Literal(literal) = output <span class="kw">else </span>{
-<a href=#168 id=168 data-nosnippet>168</a>            <span class="macro">unreachable!</span>()
+<a href=#168 id=168 data-nosnippet>168</a>            <span class="macro">crate::bug!</span>(<span class="string">"expected a literal for the reified upper bound"</span>)
 <a href=#169 id=169 data-nosnippet>169</a>        };
 <a href=#170 id=170 data-nosnippet>170</a>        <span class="kw">let </span>constraint = PbConstraint::new_ub_unsigned(
 <a href=#171 id=171 data-nosnippet>171</a>            positive
@@ -188,7 +188,7 @@
 <a href=#188 id=188 data-nosnippet>188</a>                    (terms, bound, CardinalityRelation::AtLeast)
 <a href=#189 id=189 data-nosnippet>189</a>                }
 <a href=#190 id=190 data-nosnippet>190</a>                PbConstraint::Eq(<span class="kw">_</span>) =&gt; {
-<a href=#191 id=191 data-nosnippet>191</a>                    <span class="macro">unreachable!</span>(<span class="string">"Implication of an upper bound remains an inequality"</span>)
+<a href=#191 id=191 data-nosnippet>191</a>                    <span class="macro">crate::bug!</span>(<span class="string">"implication of an upper bound must remain an inequality"</span>)
 <a href=#192 id=192 data-nosnippet>192</a>                }
 <a href=#193 id=193 data-nosnippet>193</a>            };
 <a href=#194 id=194 data-nosnippet>194</a>            <span class="self">self</span>.pseudo_boolean(
@@ -530,7 +530,7 @@
 <a href=#530 id=530 data-nosnippet>530</a>            );
 <a href=#531 id=531 data-nosnippet>531</a>        }
 <a href=#532 id=532 data-nosnippet>532</a>        <span class="kw">match </span>algorithm {
-<a href=#533 id=533 data-nosnippet>533</a>            PbEncoding::RustsatBinaryAdder =&gt; <span class="macro">unreachable!</span>(<span class="string">"binary sums use digit comparators"</span>),
+<a href=#533 id=533 data-nosnippet>533</a>            PbEncoding::RustsatBinaryAdder =&gt; <span class="macro">crate::bug!</span>(<span class="string">"binary sums use digit comparators"</span>),
 <a href=#534 id=534 data-nosnippet>534</a>            PbEncoding::RustsatGeneralizedTotalizer | PbEncoding::RustsatDynamicPolyWatchdog =&gt; {
 <a href=#535 id=535 data-nosnippet>535</a>                <span class="macro">debug_assert!</span>(guard.is_none());
 <a href=#536 id=536 data-nosnippet>536</a>                <span class="kw">use </span>rustsat::{
@@ -570,7 +570,7 @@
 <a href=#570 id=570 data-nosnippet>570</a>                            <span class="self">self</span>.instance.var_manager_mut(),
 <a href=#571 id=571 data-nosnippet>571</a>                        )
 <a href=#572 id=572 data-nosnippet>572</a>                    }
-<a href=#573 id=573 data-nosnippet>573</a>                    <span class="kw">_ </span>=&gt; <span class="macro">unreachable!</span>(),
+<a href=#573 id=573 data-nosnippet>573</a>                    <span class="kw">_ </span>=&gt; <span class="macro">crate::bug!</span>(<span class="string">"unexpected RustSAT pseudo-Boolean encoding {algorithm:?}"</span>),
 <a href=#574 id=574 data-nosnippet>574</a>                };
 <a href=#575 id=575 data-nosnippet>575</a>                result.map_err(|error| {
 <a href=#576 id=576 data-nosnippet>576</a>                    SolverError::Runtime(<span class="macro">format!</span>(<span class="string">"Pseudo-Boolean encoder failed: {error}"</span>))
@@ -670,15 +670,17 @@
 <a href=#670 id=670 data-nosnippet>670</a>                            LinearEncoder::new(SequentialCounterEncoder::default())
 <a href=#671 id=671 data-nosnippet>671</a>                                .encode(<span class="kw-2">&amp;mut </span>sink, <span class="kw-2">&amp;</span>constraint)
 <a href=#672 id=672 data-nosnippet>672</a>                        }
-<a href=#673 id=673 data-nosnippet>673</a>                        <span class="kw">_ </span>=&gt; <span class="macro">unreachable!</span>(),
-<a href=#674 id=674 data-nosnippet>674</a>                    }
-<a href=#675 id=675 data-nosnippet>675</a>                });
-<a href=#676 id=676 data-nosnippet>676</a>                <span class="kw">if </span>result.is_err() {
-<a href=#677 id=677 data-nosnippet>677</a>                    <span class="self">self</span>.assert_guarded(Term::Constant(<span class="bool-val">false</span>), guard);
-<a href=#678 id=678 data-nosnippet>678</a>                }
-<a href=#679 id=679 data-nosnippet>679</a>            }
-<a href=#680 id=680 data-nosnippet>680</a>        }
-<a href=#681 id=681 data-nosnippet>681</a>        <span class="prelude-val">Ok</span>(())
-<a href=#682 id=682 data-nosnippet>682</a>    }
-<a href=#683 id=683 data-nosnippet>683</a>}
+<a href=#673 id=673 data-nosnippet>673</a>                        <span class="kw">_ </span>=&gt; <span class="macro">crate::bug!</span>(
+<a href=#674 id=674 data-nosnippet>674</a>                            <span class="string">"unexpected Pindakaas pseudo-Boolean encoding {algorithm:?}"
+<a href=#675 id=675 data-nosnippet>675</a>                        </span>),
+<a href=#676 id=676 data-nosnippet>676</a>                    }
+<a href=#677 id=677 data-nosnippet>677</a>                });
+<a href=#678 id=678 data-nosnippet>678</a>                <span class="kw">if </span>result.is_err() {
+<a href=#679 id=679 data-nosnippet>679</a>                    <span class="self">self</span>.assert_guarded(Term::Constant(<span class="bool-val">false</span>), guard);
+<a href=#680 id=680 data-nosnippet>680</a>                }
+<a href=#681 id=681 data-nosnippet>681</a>            }
+<a href=#682 id=682 data-nosnippet>682</a>        }
+<a href=#683 id=683 data-nosnippet>683</a>        <span class="prelude-val">Ok</span>(())
+<a href=#684 id=684 data-nosnippet>684</a>    }
+<a href=#685 id=685 data-nosnippet>685</a>}
 </code></pre></div></section></main></body></html>

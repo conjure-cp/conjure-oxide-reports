@@ -220,7 +220,7 @@
 <a href=#220 id=220 data-nosnippet>220</a>            .collect::&lt;Vec&lt;<span class="kw">_</span>&gt;&gt;();
 <a href=#221 id=221 data-nosnippet>221</a>        <span class="kw">let </span>root_node = <span class="self">self</span>.node_mut(root);
 <a href=#222 id=222 data-nosnippet>222</a>        <span class="kw">let </span>Expression::Root(<span class="kw">_</span>, payload) = <span class="kw-2">&amp;mut </span>root_node.expr <span class="kw">else </span>{
-<a href=#223 id=223 data-nosnippet>223</a>            <span class="macro">unreachable!</span>()
+<a href=#223 id=223 data-nosnippet>223</a>            <span class="macro">crate::bug!</span>(<span class="string">"arena root changed while appending constraints"</span>)
 <a href=#224 id=224 data-nosnippet>224</a>        };
 <a href=#225 id=225 data-nosnippet>225</a>        payload.extend(appended);
 <a href=#226 id=226 data-nosnippet>226</a>        root_node.payload_child_generations.extend(generations);
@@ -510,13 +510,13 @@
 <a href=#510 id=510 data-nosnippet>510</a>    <span class="kw">fn </span>node(<span class="kw-2">&amp;</span><span class="self">self</span>, id: ExpressionNodeId) -&gt; <span class="kw-2">&amp;</span>ExpressionArenaNode {
 <a href=#511 id=511 data-nosnippet>511</a>        <span class="self">self</span>.nodes
 <a href=#512 id=512 data-nosnippet>512</a>            .get(id.<span class="number">0</span>)
-<a href=#513 id=513 data-nosnippet>513</a>            .unwrap_or_else(|| <span class="macro">panic!</span>(<span class="string">"invalid expression node id: {id:?}"</span>))
+<a href=#513 id=513 data-nosnippet>513</a>            .unwrap_or_else(|| <span class="macro">crate::bug!</span>(<span class="string">"invalid expression node id: {id:?}"</span>))
 <a href=#514 id=514 data-nosnippet>514</a>    }
 <a href=#515 id=515 data-nosnippet>515</a>
 <a href=#516 id=516 data-nosnippet>516</a>    <span class="kw">fn </span>node_mut(<span class="kw-2">&amp;mut </span><span class="self">self</span>, id: ExpressionNodeId) -&gt; <span class="kw-2">&amp;mut </span>ExpressionArenaNode {
 <a href=#517 id=517 data-nosnippet>517</a>        <span class="self">self</span>.nodes
 <a href=#518 id=518 data-nosnippet>518</a>            .get_mut(id.<span class="number">0</span>)
-<a href=#519 id=519 data-nosnippet>519</a>            .unwrap_or_else(|| <span class="macro">panic!</span>(<span class="string">"invalid expression node id: {id:?}"</span>))
+<a href=#519 id=519 data-nosnippet>519</a>            .unwrap_or_else(|| <span class="macro">crate::bug!</span>(<span class="string">"invalid expression node id: {id:?}"</span>))
 <a href=#520 id=520 data-nosnippet>520</a>    }
 <a href=#521 id=521 data-nosnippet>521</a>
 <a href=#522 id=522 data-nosnippet>522</a>    <span class="kw">fn </span>assert_valid_id(<span class="kw-2">&amp;</span><span class="self">self</span>, id: ExpressionNodeId) {
@@ -804,11 +804,11 @@
 <a href=#804 id=804 data-nosnippet>804</a>        arena.sync_payload_for_changed_child(and_id, matrix_id);
 <a href=#805 id=805 data-nosnippet>805</a>
 <a href=#806 id=806 data-nosnippet>806</a>        <span class="kw">let </span>Expression::And(<span class="kw">_</span>, inner) = arena.expression(and_id) <span class="kw">else </span>{
-<a href=#807 id=807 data-nosnippet>807</a>            <span class="macro">panic!</span>(<span class="string">"expected And"</span>);
+<a href=#807 id=807 data-nosnippet>807</a>            <span class="macro">crate::bug!</span>(<span class="string">"expected And"</span>);
 <a href=#808 id=808 data-nosnippet>808</a>        };
 <a href=#809 id=809 data-nosnippet>809</a>        <span class="kw">let </span>Expression::AbstractLiteral(<span class="kw">_</span>, AbstractLiteral::Matrix(elems, <span class="kw">_</span>)) = inner.as_ref()
 <a href=#810 id=810 data-nosnippet>810</a>        <span class="kw">else </span>{
-<a href=#811 id=811 data-nosnippet>811</a>            <span class="macro">panic!</span>(<span class="string">"expected matrix"</span>);
+<a href=#811 id=811 data-nosnippet>811</a>            <span class="macro">crate::bug!</span>(<span class="string">"expected matrix"</span>);
 <a href=#812 id=812 data-nosnippet>812</a>        };
 <a href=#813 id=813 data-nosnippet>813</a>        <span class="macro">assert_eq!</span>(elems.len(), <span class="number">32</span>);
 <a href=#814 id=814 data-nosnippet>814</a>        <span class="macro">assert_eq!</span>(elems[<span class="number">17</span>], int(<span class="number">99</span>));

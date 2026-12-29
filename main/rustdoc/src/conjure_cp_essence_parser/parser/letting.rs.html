@@ -302,40 +302,44 @@
 <a href=#302 id=302 data-nosnippet>302</a>                    ranges[<span class="number">0</span>]
 <a href=#303 id=303 data-nosnippet>303</a>                );
 <a href=#304 id=304 data-nosnippet>304</a>            }
-<a href=#305 id=305 data-nosnippet>305</a>            other =&gt; <span class="macro">panic!</span>(<span class="string">"expected ValueLetting with retained domain, got {other:?}"</span>),
-<a href=#306 id=306 data-nosnippet>306</a>        }
-<a href=#307 id=307 data-nosnippet>307</a>    }
-<a href=#308 id=308 data-nosnippet>308</a>
-<a href=#309 id=309 data-nosnippet>309</a>    <span class="doccomment">/// Constant integer lettings must keep a ground singleton so dependent domains stay tight.
-<a href=#310 id=310 data-nosnippet>310</a>    </span><span class="attr">#[test]
-<a href=#311 id=311 data-nosnippet>311</a>    </span><span class="kw">fn </span>constant_int_letting_keeps_ground_singleton_domain() {
-<a href=#312 id=312 data-nosnippet>312</a>        <span class="kw">let </span>src = <span class="string">r#"
-<a href=#313 id=313 data-nosnippet>313</a>language ESSENCE' 1.0
-<a href=#314 id=314 data-nosnippet>314</a>letting n be 3
-<a href=#315 id=315 data-nosnippet>315</a>find x: int(1..10**n)
-<a href=#316 id=316 data-nosnippet>316</a>such that x = 1
-<a href=#317 id=317 data-nosnippet>317</a>"#</span>;
-<a href=#318 id=318 data-nosnippet>318</a>        <span class="kw">let </span>(model, <span class="kw">_</span>) = parse_essence(src).expect(<span class="string">"model should parse"</span>);
-<a href=#319 id=319 data-nosnippet>319</a>        <span class="kw">let </span>symbols = model.symbols();
-<a href=#320 id=320 data-nosnippet>320</a>        <span class="kw">let </span>decl = symbols
-<a href=#321 id=321 data-nosnippet>321</a>            .lookup(<span class="kw-2">&amp;</span>Name::user(<span class="string">"n"</span>))
-<a href=#322 id=322 data-nosnippet>322</a>            .expect(<span class="string">"letting n should be in the symbol table"</span>);
-<a href=#323 id=323 data-nosnippet>323</a>        <span class="kw">match </span>decl.kind().deref() {
-<a href=#324 id=324 data-nosnippet>324</a>            DeclarationKind::ValueLetting(<span class="kw">_</span>, <span class="prelude-val">Some</span>(domain)) =&gt; {
-<a href=#325 id=325 data-nosnippet>325</a>                <span class="kw">let </span>ranges = domain.as_int().expect(<span class="string">"letting n domain should be int"</span>);
-<a href=#326 id=326 data-nosnippet>326</a>                <span class="macro">assert_eq!</span>(
-<a href=#327 id=327 data-nosnippet>327</a>                    ranges.len(),
-<a href=#328 id=328 data-nosnippet>328</a>                    <span class="number">1</span>,
-<a href=#329 id=329 data-nosnippet>329</a>                    <span class="string">"expected a singleton domain, got {ranges:?}"
-<a href=#330 id=330 data-nosnippet>330</a>                </span>);
-<a href=#331 id=331 data-nosnippet>331</a>                <span class="macro">assert!</span>(
-<a href=#332 id=332 data-nosnippet>332</a>                    <span class="macro">matches!</span>(<span class="kw-2">&amp;</span>ranges[<span class="number">0</span>], Range::Single(IntVal::Const(<span class="number">3</span>))),
-<a href=#333 id=333 data-nosnippet>333</a>                    <span class="string">"expected ground IntVal::Const(3) singleton, got {:?}"</span>,
-<a href=#334 id=334 data-nosnippet>334</a>                    ranges[<span class="number">0</span>]
-<a href=#335 id=335 data-nosnippet>335</a>                );
-<a href=#336 id=336 data-nosnippet>336</a>            }
-<a href=#337 id=337 data-nosnippet>337</a>            other =&gt; <span class="macro">panic!</span>(<span class="string">"expected ValueLetting with retained domain, got {other:?}"</span>),
-<a href=#338 id=338 data-nosnippet>338</a>        }
-<a href=#339 id=339 data-nosnippet>339</a>    }
-<a href=#340 id=340 data-nosnippet>340</a>}
+<a href=#305 id=305 data-nosnippet>305</a>            other =&gt; {
+<a href=#306 id=306 data-nosnippet>306</a>                <span class="macro">conjure_cp_core::bug!</span>(<span class="string">"expected ValueLetting with retained domain, got {other:?}"</span>)
+<a href=#307 id=307 data-nosnippet>307</a>            }
+<a href=#308 id=308 data-nosnippet>308</a>        }
+<a href=#309 id=309 data-nosnippet>309</a>    }
+<a href=#310 id=310 data-nosnippet>310</a>
+<a href=#311 id=311 data-nosnippet>311</a>    <span class="doccomment">/// Constant integer lettings must keep a ground singleton so dependent domains stay tight.
+<a href=#312 id=312 data-nosnippet>312</a>    </span><span class="attr">#[test]
+<a href=#313 id=313 data-nosnippet>313</a>    </span><span class="kw">fn </span>constant_int_letting_keeps_ground_singleton_domain() {
+<a href=#314 id=314 data-nosnippet>314</a>        <span class="kw">let </span>src = <span class="string">r#"
+<a href=#315 id=315 data-nosnippet>315</a>language ESSENCE' 1.0
+<a href=#316 id=316 data-nosnippet>316</a>letting n be 3
+<a href=#317 id=317 data-nosnippet>317</a>find x: int(1..10**n)
+<a href=#318 id=318 data-nosnippet>318</a>such that x = 1
+<a href=#319 id=319 data-nosnippet>319</a>"#</span>;
+<a href=#320 id=320 data-nosnippet>320</a>        <span class="kw">let </span>(model, <span class="kw">_</span>) = parse_essence(src).expect(<span class="string">"model should parse"</span>);
+<a href=#321 id=321 data-nosnippet>321</a>        <span class="kw">let </span>symbols = model.symbols();
+<a href=#322 id=322 data-nosnippet>322</a>        <span class="kw">let </span>decl = symbols
+<a href=#323 id=323 data-nosnippet>323</a>            .lookup(<span class="kw-2">&amp;</span>Name::user(<span class="string">"n"</span>))
+<a href=#324 id=324 data-nosnippet>324</a>            .expect(<span class="string">"letting n should be in the symbol table"</span>);
+<a href=#325 id=325 data-nosnippet>325</a>        <span class="kw">match </span>decl.kind().deref() {
+<a href=#326 id=326 data-nosnippet>326</a>            DeclarationKind::ValueLetting(<span class="kw">_</span>, <span class="prelude-val">Some</span>(domain)) =&gt; {
+<a href=#327 id=327 data-nosnippet>327</a>                <span class="kw">let </span>ranges = domain.as_int().expect(<span class="string">"letting n domain should be int"</span>);
+<a href=#328 id=328 data-nosnippet>328</a>                <span class="macro">assert_eq!</span>(
+<a href=#329 id=329 data-nosnippet>329</a>                    ranges.len(),
+<a href=#330 id=330 data-nosnippet>330</a>                    <span class="number">1</span>,
+<a href=#331 id=331 data-nosnippet>331</a>                    <span class="string">"expected a singleton domain, got {ranges:?}"
+<a href=#332 id=332 data-nosnippet>332</a>                </span>);
+<a href=#333 id=333 data-nosnippet>333</a>                <span class="macro">assert!</span>(
+<a href=#334 id=334 data-nosnippet>334</a>                    <span class="macro">matches!</span>(<span class="kw-2">&amp;</span>ranges[<span class="number">0</span>], Range::Single(IntVal::Const(<span class="number">3</span>))),
+<a href=#335 id=335 data-nosnippet>335</a>                    <span class="string">"expected ground IntVal::Const(3) singleton, got {:?}"</span>,
+<a href=#336 id=336 data-nosnippet>336</a>                    ranges[<span class="number">0</span>]
+<a href=#337 id=337 data-nosnippet>337</a>                );
+<a href=#338 id=338 data-nosnippet>338</a>            }
+<a href=#339 id=339 data-nosnippet>339</a>            other =&gt; {
+<a href=#340 id=340 data-nosnippet>340</a>                <span class="macro">conjure_cp_core::bug!</span>(<span class="string">"expected ValueLetting with retained domain, got {other:?}"</span>)
+<a href=#341 id=341 data-nosnippet>341</a>            }
+<a href=#342 id=342 data-nosnippet>342</a>        }
+<a href=#343 id=343 data-nosnippet>343</a>    }
+<a href=#344 id=344 data-nosnippet>344</a>}
 </code></pre></div></section></main></body></html>
