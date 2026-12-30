@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-7b1644d0.js";
+            window.path_to_searchindex_js = "searchindex-2d1eeaa7.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-a3bc5d65.js"></script>
+        <script src="toc-7e5ffb68.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -833,6 +833,148 @@ letting inc(x) be x+1
 such that twice(successor,inc(0)) = 3
 </code></pre>
 <p>Writing <code>twice(inc,1)</code> would leave <code>inc</code> without its argument.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="modules-and-imports"><a class="header" href="#modules-and-imports">Modules and imports</a></h1>
+<p>A module gives a name to a model. We can ask questions about its
+solutions inside another model.</p>
+<pre><code class="language-essence">letting Pairs(n) be module {
+    letting limit be n
+    find x, y : int(1..limit)
+    letting total be x+y
+    such that x &lt; y
+}
+
+letting M be Pairs(3)
+letting sums be { s.total | s &lt;- solve(M, all) }
+
+find r be M
+such that r.SAT.total = 4
+</code></pre>
+<p>There are three pairs, (1,2), (1,3) and (2,3). We can read <code>M.limit</code>
+directly. To read <code>total</code> we need a particular pair. Here <code>sums</code> is
+<code>{3,4,5}</code> and the constraint on <code>r</code> picks (1,3).</p>
+<h2 id="asking-about-solutions"><a class="header" href="#asking-about-solutions">Asking about solutions</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Expression</th><th>Result for the example</th></tr>
+</thead>
+<tbody>
+<tr><td><code>solve(M, sat)</code></td><td><code>true</code></td></tr>
+<tr><td><code>solve(M, count)</code></td><td><code>3</code></td></tr>
+<tr><td><code>solve(M, all)</code></td><td>A set of three records with fields <code>x</code>, <code>y</code> and <code>total</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>We can pass a module to a <a href="#parameterised-lettings">parameterised letting</a>.</p>
+<pre><code class="language-essence">letting exactly(M, k) be solve(M, count) = k
+letting unique(M) be exactly(M, 1)
+such that unique(Pairs(2))
+</code></pre>
+<p>A module can refer to earlier declarations in the enclosing model.
+For each assignment to the enclosing decisions we get a separate
+question. If the module has an objective, we count and return all
+solutions tied for the optimum for that assignment.</p>
+<h2 id="when-do-we-solve-the-module"><a class="header" href="#when-do-we-solve-the-module">When do we solve the module?</a></h2>
+<p>Like a parameterised letting, a module keeps its definition and the
+arguments supplied at each use. <code>pretty</code> prints the calls. Conjure
+checks their types and expands a call when it needs its value. For
+example, with <code>letting first(x,y) be x</code>, evaluating
+<code>first(7, solve(M, count))</code> gives 7 without counting any solutions.</p>
+<p>We can make a different modelling choice for each <code>solve</code> call.</p>
+<ul>
+<li><code>fold</code> expresses the question as finite comprehensions and constraints
+in the enclosing model.</li>
+<li><code>separate</code> runs the selected solver on a fresh copy of the local
+problem. If a few inputs vary, we can tabulate the answer for each
+assignment. The inputs include references to enclosing declarations.</li>
+</ul>
+<p>The compact heuristic favours a separate search when the inputs are
+known and folds queries that depend on an enclosing decision. Use
+<code>-v</code> to see the choices, or <code>--heuristic i</code> to choose interactively.</p>
+<p>For example, save the following three lines as <code>counts.essence</code>.</p>
+<pre><code class="language-essence">letting M be module { find x : int(1..4) findAux z : int(1..5) such that x &gt;= 2 }
+find a, b : int(0..9)
+such that a = solve(M, count), b = solve(M, count)
+</code></pre>
+<p>Both counts are 3. We can fold the first query and run a separate
+search for the second.</p>
+<pre><code class="language-sh">conjure-oxide -v --module-query fold --module-query 3:36=separate solve counts.essence
+</code></pre>
+<p>The location is the line and column of the <code>s</code> in <code>solve</code>, counting
+from 1. We can also specify a file, e.g. <code>counts.essence:3:36=separate</code>.
+Each location overrides the default. A call in an imported file has
+the location of the call in that file. With the interactive heuristic,
+answer 1 to fold a query or 2 to solve it separately.</p>
+<p>Separate searches run while we translate the model. This also applies
+when we print the translation with <code>solve --no-run-solver</code>. Use
+<code>--module-query fold</code> to inspect the translation with all the queries
+in the enclosing model.</p>
+<p>If we use a named query in a <code>where</code> condition and later in a
+constraint, we make the choice once. Separate searches can reuse a
+complete answer for the same problem and input values. The outer
+solution limit never truncates a count or a set of solutions. A timeout
+in a separate search is an error.</p>
+<p>When a top-level constraint says <code>solve(M, count) &gt;= 2</code>, folding can
+introduce two auxiliary witnesses. They must be optimal if the module
+has an objective and must differ on a visible decision. For a constraint
+like <code>|{s.p[1] | s &lt;- solve(M, all)}| &gt;= 2</code> it is the two values of
+<code>p[1]</code> that must differ. We currently use this rule for small literal
+lower bounds (one to four) when we can check the projection is defined.
+A separate use of the count still gets the exact value.</p>
+<h2 id="choosing-a-solution"><a class="header" href="#choosing-a-solution">Choosing a solution</a></h2>
+<p><code>find r be M</code> chooses one solution. Use <code>active(r,SAT)</code> to check
+whether there is one. If there is, <code>r.SAT</code> is its record. Otherwise
+<code>r</code> is <code>variant { UNSAT }</code> and accessing <code>r.SAT</code> is undefined.
+For example, <code>catchUndefined(r.SAT.total, 0)</code> returns 0 when there
+is no pair. Two separate choices can pick different pairs.</p>
+<p>Use <code>findAux r be M</code> if the choice itself should be hidden. We count
+two assignments as one solution if they differ only in auxiliaries.
+The solution record also omits lettings that depend on those
+auxiliaries. A satisfiable module with no visible fields has one
+solution, <code>record {}</code>.</p>
+<p>The command line prints the same fields as a solution record. For
+example, consider this model.</p>
+<pre><code class="language-essence">find x, y : int(1..3)
+such that x != y
+letting z be x+y
+minimising z
+
+findAux a : int(0..10)
+letting b be a+1
+</code></pre>
+<p>With <code>-n all</code> we get two optimal solutions. The values of <code>(x,y,z)</code>
+are <code>(1,2,3)</code> and <code>(2,1,3)</code>. We print <code>z</code> because it depends on the
+decisions <code>x</code> and <code>y</code>. A letting that depends only on parameters or
+constants is not a solution field.</p>
+<p>With <code>--show-auxiliaries</code> we also print one value of <code>a</code> and the
+corresponding value of <code>b</code> for each solution. We still get two solutions.</p>
+<h2 id="importing-a-model"><a class="header" href="#importing-a-model">Importing a model</a></h2>
+<p>Save the following as <code>lib/pairs.essence</code>.</p>
+<pre><code class="language-essence">given n : int(1..10)
+find x, y : int(1..n)
+such that x &lt; y
+</code></pre>
+<p>In a model alongside the <code>lib</code> directory we can write</p>
+<pre><code class="language-essence">import "lib/pairs.essence" as Pairs
+find r be Pairs(n be 3)
+such that r.SAT.x + r.SAT.y = 4
+</code></pre>
+<p>Paths are relative to the file containing the import. The imported
+file has its own scope. Its givens supply the parameters in declaration
+order, so <code>Pairs(3)</code> works too. An argument outside a given’s domain
+makes the module unsatisfiable. A failed <code>where</code> condition makes the
+instance invalid. Imports are private. A file can explicitly export an
+imported module by giving it a name with <code>letting</code>.</p>
+<h2 id="current-limits"><a class="header" href="#current-limits">Current limits</a></h2>
+<p>Each local decision needs finite bounds. Folding nested queries or
+objectives can make a large model. Tabulation can mean many solver
+calls. For example, a set of ten possible edges gives us 1024 graphs.
+Automatic choices limit tabulation to 256 combinations of inputs.
+Choosing <code>separate</code> explicitly allows larger tables and requires
+enumerable input domains.</p>
+<p>Recursive applications, circular imports and dominance relations
+inside modules are unsupported.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="collection-comprehensions"><a class="header" href="#collection-comprehensions">Collection comprehensions</a></h1>
 <p>Suppose we have <code>letting xs be [2,1,2]</code>. We can use the same generator to
