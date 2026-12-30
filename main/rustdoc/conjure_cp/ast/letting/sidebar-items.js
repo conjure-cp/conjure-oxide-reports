@@ -1,1 +1,1 @@
-window.SIDEBAR_ITEMS = {"enum":["LettingArgument","ResultAnnotation"],"mod":["types"],"struct":["LettingApplication","LettingParameter","ParameterisedLetting"]};
+window.SIDEBAR_ITEMS = {"enum":["LettingArgument","ResultAnnotation"],"mod":["types"],"struct":["LettingApplication","LettingParameter","ParameterisedLetting","Substitution"]};

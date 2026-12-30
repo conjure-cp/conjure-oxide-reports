@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Kind","ResultBody"],"fn":["with_query_resolver"],"struct":["Body","Definition","Operation","Projection","Site"],"type":["QueryResolver"]};
