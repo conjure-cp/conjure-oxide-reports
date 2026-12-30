@@ -1,13 +1,13 @@
 # RustDoc Coverage Report
 
-Commit: [a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9](https://github.com/conjure-cp/conjure-oxide/commit/a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9)
+Commit: [529ed84f4869a205581a9fe17c82e6c13d7ffc33](https://github.com/conjure-cp/conjure-oxide/commit/529ed84f4869a205581a9fe17c82e6c13d7ffc33)
 
-**conjure-cp:** 96% documented -- 55/57
-**conjure-cp-cli:** 51% documented -- 132/258
-**conjure-cp-core:** 56% documented -- 773/1385
+**conjure-cp:** 94% documented -- 62/66
+**conjure-cp-cli:** 51% documented -- 135/265
+**conjure-cp-core:** 56% documented -- 805/1431
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
-**conjure-cp-essence-parser:** 20% documented -- 39/197
+**conjure-cp-essence-parser:** 20% documented -- 40/198
 **conjure-cp-lsp:** 0% documented -- 0/29
 **conjure-cp-rule-macros:** 50% documented -- 2/4
 **conjure-cp-rules:** 10% documented -- 4/39
@@ -15,13 +15,14 @@ Commit: [a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9](https://github.com/conjure-cp
 
 ## RustDoc coverage for `conjure-cp`
 
-| File                                  | Percentage Documented |
-|---------------------------------------|-----------------------|
-| crates/conjure-cp/src/defaults.rs     | ❌ 0% *(0/2)*       |
-| crates/conjure-cp/src/find_conjure.rs | ✅ 100% *(2/2)*     |
-| crates/conjure-cp/src/lib.rs          | ✅ 100% *(2/2)*     |
-| crates/conjure-cp/src/pipeline.rs     | ✅ 100% *(39/39)*   |
-| crates/conjure-cp/src/solutions.rs    | ✅ 100% *(12/12)*   |
+| File                                    | Percentage Documented |
+|-----------------------------------------|-----------------------|
+| crates/conjure-cp/src/defaults.rs       | ❌ 0% *(0/2)*       |
+| crates/conjure-cp/src/module_queries.rs | ❌ 71% *(5/7)*      |
+| crates/conjure-cp/src/find_conjure.rs   | ✅ 100% *(2/2)*     |
+| crates/conjure-cp/src/lib.rs            | ✅ 100% *(2/2)*     |
+| crates/conjure-cp/src/pipeline.rs       | ✅ 100% *(41/41)*   |
+| crates/conjure-cp/src/solutions.rs      | ✅ 100% *(12/12)*   |
 
 ## RustDoc coverage for `conjure-cp-cli`
 
@@ -36,8 +37,8 @@ Commit: [a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9](https://github.com/conjure-cp
 | crates/conjure-cp-cli/src/pretty.rs                | ❌ 40% *(2/5)*      |
 | crates/conjure-cp-cli/src/stats.rs                 | ❌ 43% *(28/65)*    |
 | crates/conjure-cp-cli/src/test_solve.rs            | ❌ 50% *(3/6)*      |
-| crates/conjure-cp-cli/src/cli.rs                   | ❌ 58% *(41/71)*    |
-| crates/conjure-cp-cli/src/solve.rs                 | ❌ 58% *(15/26)*    |
+| crates/conjure-cp-cli/src/solve.rs                 | ❌ 53% *(17/32)*    |
+| crates/conjure-cp-cli/src/cli.rs                   | ❌ 58% *(42/72)*    |
 | crates/conjure-cp-cli/src/utils/json.rs            | ❌ 67% *(2/3)*      |
 | crates/conjure-cp-cli/src/find_conjure.rs          | ✅ 100% *(1/1)*     |
 | crates/conjure-cp-cli/src/rule_trace_aggregates.rs | ✅ 100% *(2/2)*     |
@@ -57,9 +58,9 @@ Commit: [a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/stats/mod.rs | ❌ 0% *(0/7)* |
 | crates/conjure-cp-core/src/utils/bimap.rs | ❌ 0% *(0/1)* |
 | crates/conjure-cp-core/src/utils/mod.rs | ❌ 0% *(0/1)* |
-| crates/conjure-cp-core/src/ast/enumerated.rs | ❌ 7% *(1/15)* |
 | crates/conjure-cp-core/src/error.rs | ❌ 11% *(1/9)* |
 | crates/conjure-cp-core/src/utils/view.rs | ❌ 11% *(1/9)* |
+| crates/conjure-cp-core/src/ast/enumerated.rs | ❌ 13% *(2/16)* |
 | crates/conjure-cp-core/src/ast/domains/attrs.rs | ❌ 14% *(8/56)* |
 | crates/conjure-cp-core/src/representation/stored.rs | ❌ 15% *(4/26)* |
 | crates/conjure-cp-core/src/ast/types.rs | ❌ 16% *(3/19)* |
@@ -87,11 +88,12 @@ Commit: [a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/symbol_table.rs | ❌ 50% *(1/2)* |
 | crates/conjure-cp-core/src/rule_engine/rewriter_common.rs | ❌ 50% *(7/14)* |
 | crates/conjure-cp-core/src/utils/combinatorics.rs | ❌ 50% *(5/10)* |
+| crates/conjure-cp-core/src/ast/module/mod.rs | ❌ 53% *(16/30)* |
 | crates/conjure-cp-core/src/representation/errors.rs | ❌ 53% *(19/36)* |
 | crates/conjure-cp-core/src/ast/comprehension/collection.rs | ❌ 56% *(5/9)* |
 | crates/conjure-cp-core/src/rule_engine/resolve_rules.rs | ❌ 57% *(4/7)* |
-| crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 58% *(22/38)* |
 | crates/conjure-cp-core/src/rule_engine/rule.rs | ❌ 58% *(18/31)* |
+| crates/conjure-cp-core/src/ast/comprehension.rs | ❌ 59% *(23/39)* |
 | crates/conjure-cp-core/src/ast/eval.rs | ❌ 61% *(17/28)* |
 | crates/conjure-cp-core/src/ast/model.rs | ❌ 63% *(5/8)* |
 | crates/conjure-cp-core/src/solver/states.rs | ❌ 64% *(7/11)* |
@@ -99,32 +101,35 @@ Commit: [a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/ast/variables.rs | ❌ 67% *(2/3)* |
 | crates/conjure-cp-core/src/collections.rs | ❌ 67% *(8/12)* |
 | crates/conjure-cp-core/src/solver/model_modifier.rs | ❌ 70% *(7/10)* |
-| crates/conjure-cp-core/src/ast/definedness.rs | ❌ 71% *(5/7)* |
+| crates/conjure-cp-core/src/ast/definedness.rs | ❌ 75% *(6/8)* |
 | crates/conjure-cp-core/src/ast/domains/unresolved.rs | ❌ 75% *(15/20)* |
 | crates/conjure-cp-core/src/lib.rs | ❌ 75% *(3/4)* |
 | crates/conjure-cp-core/src/rule_engine/mod.rs | ❌ 75% *(6/8)* |
-| crates/conjure-cp-core/src/ast/letting/mod.rs | ❌ 79% *(26/33)* |
+| crates/conjure-cp-core/src/ast/letting/mod.rs | ❌ 80% *(28/35)* |
 | crates/conjure-cp-core/src/representation/id.rs | ❌ 80% *(4/5)* |
 | crates/conjure-cp-core/src/ast/reference.rs | ❌ 82% *(9/11)* |
 | crates/conjure-cp-core/src/ast/mod.rs | ❌ 83% *(5/6)* |
 | crates/conjure-cp-core/src/instantiate.rs | ❌ 83% *(5/6)* |
-| crates/conjure-cp-core/src/ast/declaration.rs | ❌ 84% *(53/63)* |
+| crates/conjure-cp-core/src/ast/declaration.rs | ❌ 85% *(55/65)* |
 | crates/conjure-cp-core/src/ast/domains/domain.rs | ❌ 88% *(7/8)* |
 | crates/conjure-cp-core/src/representation/legacy.rs | ✅ 90% *(9/10)* |
 | crates/conjure-cp-core/src/ast/serde.rs | ✅ 91% *(10/11)* |
-| crates/conjure-cp-core/src/ast/categories.rs | ✅ 93% *(13/14)* |
+| crates/conjure-cp-core/src/ast/categories.rs | ✅ 94% *(16/17)* |
 | crates/conjure-cp-core/src/ast/expressions.rs | ✅ 94% *(129/137)* |
 | crates/conjure-cp-core/src/ast/assertions.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/comprehension/scope.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/ast/domains/ground.rs | ✅ 100% *(17/17)* |
+| crates/conjure-cp-core/src/ast/eval/solution.rs | ✅ 100% *(1/1)* |
 | crates/conjure-cp-core/src/ast/expression_arena.rs | ✅ 100% *(2/2)* |
 | crates/conjure-cp-core/src/ast/integer_arithmetic.rs | ✅ 100% *(2/2)* |
+| crates/conjure-cp-core/src/ast/letting/instantiate.rs | ✅ 100% *(1/1)* |
 | crates/conjure-cp-core/src/ast/matrix.rs | ✅ 100% *(33/33)* |
 | crates/conjure-cp-core/src/ast/metadata.rs | ✅ 100% *(4/4)* |
+| crates/conjure-cp-core/src/ast/module/problem.rs | ✅ 100% *(3/3)* |
 | crates/conjure-cp-core/src/ast/moo.rs | ✅ 100% *(1/1)* |
 | crates/conjure-cp-core/src/ast/name.rs | ✅ 100% *(6/6)* |
 | crates/conjure-cp-core/src/ast/pretty.rs | ✅ 100% *(12/12)* |
-| crates/conjure-cp-core/src/domain_tightening.rs | ✅ 100% *(2/2)* |
+| crates/conjure-cp-core/src/domain_tightening.rs | ✅ 100% *(3/3)* |
 | crates/conjure-cp-core/src/domain_tightening/candidates.rs | ✅ 100% *(4/4)* |
 | crates/conjure-cp-core/src/objective.rs | ✅ 100% *(5/5)* |
 | crates/conjure-cp-core/src/representation/default_impls.rs | ✅ 100% *(5/5)* |
@@ -172,7 +177,7 @@ Commit: [a48b0af97b7f7dca276caa7c6f1d1c3035f20cd9](https://github.com/conjure-cp
 | crates/conjure-cp-essence-parser/src/parser/expression.rs | ❌ 50% *(2/4)* |
 | crates/conjure-cp-essence-parser/src/parser/letting.rs | ❌ 50% *(1/2)* |
 | crates/conjure-cp-essence-parser/src/parser/syntax_errors.rs | ❌ 50% *(2/4)* |
-| crates/conjure-cp-essence-parser/src/parser/parse_model.rs | ❌ 57% *(4/7)* |
+| crates/conjure-cp-essence-parser/src/parser/parse_model.rs | ❌ 63% *(5/8)* |
 | crates/conjure-cp-essence-parser/src/parser/macros.rs | ✅ 100% *(3/3)* |
 
 ## RustDoc coverage for `conjure-cp-lsp`
