@@ -37,7 +37,7 @@
             const path_to_root = "../../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../../searchindex-90dabb7b.js";
+            window.path_to_searchindex_js = "../../searchindex-6f5c788d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../toc-3c42167d.js"></script>
@@ -192,6 +192,34 @@ produce a very large amount of output.</li>
 <p>The <strong><code>RUST_LOG</code></strong> environment variable remains available as an advanced override for selecting
 levels or modules when no verbosity flag is supplied. Explicit <code>-v</code>/<code>-vv</code>/<code>-vvv</code> and <code>--quiet</code>
 take precedence over it.</p>
+<h2 id="warnings-about-shadowed-names"><a class="header" href="#warnings-about-shadowed-names">Warnings about shadowed names</a></h2>
+<p>Suppose we have the following model in <code>names.essence</code>.</p>
+<pre><code class="language-essence">letting x be 10
+letting xs be [x + 1 | x : int(1..3)]
+</code></pre>
+<p>Which <code>x</code> did we add 1 to? The generator introduces a new <code>x</code>, so we
+get <code>[2,3,4]</code>. The <code>x</code> on the first line still has the value 10. We say
+that the generator’s <code>x</code> <em>shadows</em> the earlier one.</p>
+<p>This is allowed, but it can be easy to do by accident. We can ask
+Conjure Oxide to point out both declarations.</p>
+<pre><code class="language-sh">conjure-oxide --warn-shadows pretty names.essence
+</code></pre>
+<pre><code class="language-text">names.essence:2:24: 'x' shadows the declaration at names.essence:1:9
+</code></pre>
+<p>The numbers are the line and column of each name. If we reuse a name
+several times, each warning points to the declaration it hides. The
+same check applies to parameters, <a href="../matching.html">pattern bindings</a>,
+record fields, variant alternatives and names in modules. If a name
+in a parameter file shadows a constructor declared in the problem,
+the warning gives the location in each file.</p>
+<p>We can see a shadowing declaration in a module even if we never
+call it. For example, a <code>find</code> in the module may hide a parameter.
+Whether a name in a pattern is a binding can depend on the type of
+an argument. We check these patterns when we check the module body
+for that argument type.</p>
+<p>We can use <code>--warn-shadows</code> with <code>solve</code> and <code>test-solve</code> too. The
+warnings go to <code>stderr</code> and any log file we request. They are off by
+default and have no effect on the solutions.</p>
 <h2 id="to-a-file"><a class="header" href="#to-a-file">To a file</a></h2>
 <p><code>--log-file &lt;PATH&gt;</code> creates one general log file. Its format and detail are independent of the
 terminal verbosity:</p>

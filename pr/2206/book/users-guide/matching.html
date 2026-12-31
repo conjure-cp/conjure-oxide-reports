@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-90dabb7b.js";
+            window.path_to_searchindex_js = "../searchindex-6f5c788d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-3c42167d.js"></script>
@@ -196,10 +196,31 @@ letting amount be cost(task, urgent)
 </code></pre>
 <p>Each arm has a pattern on the left of <code>--&gt;</code> and an expression on
 the right. We use the same arrow as in the definition of <code>fee</code>.
-When <code>task</code> is <code>variant { Assigned = 2 }</code>, <code>w</code> stands for 2 and the
-amount is 7. When it is <code>variant { Unassigned }</code>, the amount is 20 for
-an urgent task and 10 otherwise. We get six solutions, one for each
-combination of <code>task</code> and <code>urgent</code>. Each includes <code>amount</code>.</p>
+When <code>task</code> is <code>Assigned(2)</code>, <code>w</code> stands for 2 and the amount is 7.
+When it is <code>Unassigned</code>, the amount is 20 for an urgent task and 10
+otherwise. We get six solutions, one for each combination of <code>task</code> and
+<code>urgent</code>. Each includes <code>amount</code>.</p>
+<h2 id="two-ways-to-write-a-variant"><a class="header" href="#two-ways-to-write-a-variant">Two ways to write a variant</a></h2>
+<p>We can use the same syntax to construct a value and to take it apart.
+For example, <code>cost(Assigned(2), true)</code> and
+<code>cost(variant { Assigned = 2 }, true)</code> both give us 7.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What we want to do</th><th>Short form</th><th>Explicit form</th></tr>
+</thead>
+<tbody>
+<tr><td>Assign the task to worker 2</td><td><code>Assigned(2)</code></td><td><code>variant { Assigned = 2 }</code></td></tr>
+<tr><td>Bind the worker in a pattern</td><td><code>Assigned(w)</code></td><td><code>variant { Assigned = w }</code></td></tr>
+<tr><td>Match any assigned task</td><td><code>Assigned(_)</code></td><td><code>variant { Assigned = _ }</code></td></tr>
+<tr><td>Construct or match an unassigned task</td><td><code>Unassigned</code></td><td><code>variant { Unassigned }</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="quick-start.html#constructing-records-and-variants">domain declaration</a>
+tells us that <code>Assigned</code> takes an integer and <code>Unassigned</code> takes no
+argument. We can use either form in a <code>match</code> arm, a comprehension
+generator or a quantified expression.</p>
 <p>We can also match on the result of <a href="modules.html">solving a module</a>.
 Suppose we call the result <code>r</code> and the solution includes a value
 called <code>cost</code>. In <code>match r { SAT(s) --&gt; s.cost, UNSAT --&gt; 0 }</code>, <code>s</code> is the
@@ -223,9 +244,9 @@ start of an arm has the empty tuple as its payload. Inside <code>Some(x)</code>,
 <code>x</code> binds the payload. Write <code>Some(Unassigned(_))</code> to test for the
 inner alternative.</p>
 <p>A name declared as a member of an enumerated type tests for that
-value, including inside a pattern. If we have a colour <code>Red</code>
-and also a variant alternative <code>Red</code> with no payload, use <code>Red</code> for
-the colour and <code>variant { Red }</code> for the alternative.</p>
+value, including inside a pattern. For example, if <code>Red</code> is a colour,
+<code>(Red,x)</code> binds only <code>x</code>. We cannot also declare a variant alternative
+called <code>Red</code> in the same scope.</p>
 <p>A name can occur as a binding only once in a pattern. To test for
 equal values, write <code>(x,y) where x = y</code>.</p>
 <p>We can catch some mistakes just by comparing two patterns. If we put
@@ -319,11 +340,8 @@ count the members of a set, <code>{_,_}</code> just tests the cardinality.</p>
 <h2 id="which-values-do-we-quantify-over"><a class="header" href="#which-values-do-we-quantify-over">Which values do we quantify over?</a></h2>
 <p>Suppose we have three tasks. We have assigned two of them and would
 like to know who is doing the work.</p>
-<pre><code class="language-essence">letting tasks be [
-    variant { Assigned = 2 },
-    variant { Unassigned },
-    variant { Assigned = 1 }
-]
+<pre><code class="language-essence">letting Task be domain variant { Assigned : int(1..2), Unassigned }
+letting tasks be [Assigned(2), Unassigned, Assigned(1)]
 letting workers be [w | Assigned(w) &lt;- tasks]
 </code></pre>
 <p>We get <code>[2,1]</code>. We try the pattern against each task in turn.
@@ -353,15 +371,16 @@ There would be no assignment to take the minimum or maximum of.</p>
 <p>We can group patterns just as we group names. For example,
 <code>[x+y | Assigned(x), Assigned(y) &lt;- tasks]</code> is short for
 <code>[x+y | Assigned(x) &lt;- tasks, Assigned(y) &lt;- tasks]</code>. This gives us
-<code>[4,3,3,2]</code>. A call to an existing predicate before the comma is a
-guard. If we have a predicate called <code>Assigned</code>, we can write
-<code>variant { Assigned = x }</code> to make the pattern explicit.</p>
+<code>[4,3,3,2]</code>. Each name in the group must be distinct. A later
+qualifier can <a href="command-line-guide/logging.html#warnings-about-shadowed-names">shadow an earlier name</a>.
+A call to an existing predicate before the comma is a guard.</p>
 <p>As usual <code>t &lt;- tasks</code> binds a name to each whole task. <code>Unassigned</code>
 above is a known alternative with no payload, so it tests for that
-alternative. We can also write <code>variant { Unassigned }</code>. Use this
-spelling when the element type isn’t known yet, e.g. in the body of
-a parameterised letting. <code>Assigned(_)</code> tests for an assignment
-without naming the worker.</p>
+alternative. We can also write <code>variant { Unassigned }</code>. Both work
+in the body of a parameterised letting, e.g.
+<code>letting count(ts) be sum Unassigned in ts . 1</code>. Then <code>count(tasks)</code>
+gives us 1. <code>Assigned(_)</code> tests for an assignment without naming the
+worker.</p>
 <p>A pattern also works with a domain. For instance, these are the
 two-element subsets of <code>int(1..3)</code> written as pairs.</p>
 <pre><code class="language-essence">letting pairs be {(x,y) | {x,y} : set of int(1..3)}

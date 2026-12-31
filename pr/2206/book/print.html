@@ -38,7 +38,7 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-90dabb7b.js";
+            window.path_to_searchindex_js = "searchindex-6f5c788d.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="toc-3c42167d.js"></script>
@@ -582,6 +582,43 @@ stopped at 3 we would have got the wrong answer.</p>
 </code></pre>
 <p>Just one, with <code>r</code> equal to <code>record {}</code>. There is one way of choosing
 values for no fields. So <code>{record {}}</code> is a singleton set.</p>
+<h2 id="constructing-records-and-variants"><a class="header" href="#constructing-records-and-variants">Constructing records and variants</a></h2>
+<p>Suppose we want to record an answer when we have one. We can use a
+variant with two alternatives. One carries an integer and the other
+has no value to supply.</p>
+<pre><code class="language-essence">letting Maybe be domain variant { Some : int(1..42), None }
+letting first be Some(42)
+letting second be None
+</code></pre>
+<p>We can also write <code>variant { Some = 42 }</code> and <code>variant { None }</code>.
+Both spellings work in <a href="#two-ways-to-write-a-variant">patterns</a> too.</p>
+<pre><code class="language-essence">letting asInt(v) be match v {
+    Some(n) --&gt; n,
+    None    --&gt; 0
+}
+letting a be asInt(variant { Some = 42 })
+letting b be asInt(None)
+</code></pre>
+<p>We get <code>a = 42</code> and <code>b = 0</code>. We could equally have written the two
+patterns as <code>variant { Some = n }</code> and <code>variant { None }</code>.</p>
+<p>We declare the names before using either spelling. The choice of
+capital letters is up to us. If we had declared <code>some</code> and <code>none</code>,
+we would write <code>some(42)</code> and <code>none</code>.</p>
+<p>We can put the answer in a record.</p>
+<pre><code class="language-essence">letting Entry be domain record { question : int, answer : Maybe }
+letting entry be record { question = 1, answer = Some(42) }
+</code></pre>
+<p>We give a value of the right type for each field, in any order.
+The names of fields and alternatives share a scope with all our other
+declarations. For example, we cannot also declare a variable called
+<code>answer</code> here. A name in an inner scope can shadow an outer name.
+Use <a href="#warnings-about-shadowed-names"><code>--warn-shadows</code></a>
+to see where this happens.</p>
+<p>We can repeat a record or variant declaration if the whole type
+agrees. For example, we can also declare
+<code>find result : variant { Some : int(1..10), None }</code>. Both occurrences
+of <code>Some</code> carry an integer. Changing the bounds is fine. Changing
+<code>int</code> to <code>bool</code> or replacing <code>None</code> with <code>Missing</code> would be an error.</p>
 <h2 id="omitting-the-domain-of-a-variant-alternative"><a class="header" href="#omitting-the-domain-of-a-variant-alternative">Omitting the domain of a variant alternative</a></h2>
 <p>Suppose we can assign a task to one of two workers or leave it unassigned.
 Only the first alternative needs a worker number.</p>
@@ -590,8 +627,9 @@ Only the first alternative needs a worker number.</p>
 <p><code>Unassigned</code> is shorthand for <code>Unassigned : tuple()</code>. The empty tuple
 has exactly one value, so there are three possible values for <code>task</code>.
 We can test whether the task is unassigned with <code>active(task,Unassigned)</code>.
-In a solution we write <code>variant { Unassigned }</code>, which is shorthand for
-<code>variant { Unassigned = tuple() }</code>.</p>
+We can write the three values as <code>Assigned(1)</code>, <code>Assigned(2)</code> and
+<code>Unassigned</code>. In the longer spelling, <code>variant { Unassigned }</code> is
+shorthand for <code>variant { Unassigned = tuple() }</code>.</p>
 <p>What if an alternative has no values?</p>
 <pre><code class="language-essence">find r : variant { None, Some : int(1..0) }
 </code></pre>
@@ -928,6 +966,14 @@ whether there is one. If there is, <code>r.SAT</code> is its record. Otherwise
 <code>r</code> is <code>variant { UNSAT }</code> and accessing <code>r.SAT</code> is undefined.
 For example, <code>catchUndefined(r.SAT.total, 0)</code> returns 0 when there
 is no pair. Two separate choices can pick different pairs.</p>
+<p>We can also <a href="#two-ways-to-write-a-variant">match on the two alternatives</a>.</p>
+<pre><code class="language-essence">letting chosenTotal be match r {
+    SAT(s) --&gt; s.total,
+    UNSAT  --&gt; 0
+}
+</code></pre>
+<p>The patterns <code>variant { SAT = s }</code> and <code>variant { UNSAT }</code> mean the
+same thing. Here the type of <code>r</code> supplies the two alternative names.</p>
 <p>Use <code>findAux r be M</code> if the choice itself should be hidden. We count
 two assignments as one solution if they differ only in auxiliaries.
 The solution record also omits lettings that depend on those
@@ -996,10 +1042,31 @@ letting amount be cost(task, urgent)
 </code></pre>
 <p>Each arm has a pattern on the left of <code>--&gt;</code> and an expression on
 the right. We use the same arrow as in the definition of <code>fee</code>.
-When <code>task</code> is <code>variant { Assigned = 2 }</code>, <code>w</code> stands for 2 and the
-amount is 7. When it is <code>variant { Unassigned }</code>, the amount is 20 for
-an urgent task and 10 otherwise. We get six solutions, one for each
-combination of <code>task</code> and <code>urgent</code>. Each includes <code>amount</code>.</p>
+When <code>task</code> is <code>Assigned(2)</code>, <code>w</code> stands for 2 and the amount is 7.
+When it is <code>Unassigned</code>, the amount is 20 for an urgent task and 10
+otherwise. We get six solutions, one for each combination of <code>task</code> and
+<code>urgent</code>. Each includes <code>amount</code>.</p>
+<h2 id="two-ways-to-write-a-variant"><a class="header" href="#two-ways-to-write-a-variant">Two ways to write a variant</a></h2>
+<p>We can use the same syntax to construct a value and to take it apart.
+For example, <code>cost(Assigned(2), true)</code> and
+<code>cost(variant { Assigned = 2 }, true)</code> both give us 7.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What we want to do</th><th>Short form</th><th>Explicit form</th></tr>
+</thead>
+<tbody>
+<tr><td>Assign the task to worker 2</td><td><code>Assigned(2)</code></td><td><code>variant { Assigned = 2 }</code></td></tr>
+<tr><td>Bind the worker in a pattern</td><td><code>Assigned(w)</code></td><td><code>variant { Assigned = w }</code></td></tr>
+<tr><td>Match any assigned task</td><td><code>Assigned(_)</code></td><td><code>variant { Assigned = _ }</code></td></tr>
+<tr><td>Construct or match an unassigned task</td><td><code>Unassigned</code></td><td><code>variant { Unassigned }</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="#constructing-records-and-variants">domain declaration</a>
+tells us that <code>Assigned</code> takes an integer and <code>Unassigned</code> takes no
+argument. We can use either form in a <code>match</code> arm, a comprehension
+generator or a quantified expression.</p>
 <p>We can also match on the result of <a href="#modules-and-imports">solving a module</a>.
 Suppose we call the result <code>r</code> and the solution includes a value
 called <code>cost</code>. In <code>match r { SAT(s) --&gt; s.cost, UNSAT --&gt; 0 }</code>, <code>s</code> is the
@@ -1023,9 +1090,9 @@ start of an arm has the empty tuple as its payload. Inside <code>Some(x)</code>,
 <code>x</code> binds the payload. Write <code>Some(Unassigned(_))</code> to test for the
 inner alternative.</p>
 <p>A name declared as a member of an enumerated type tests for that
-value, including inside a pattern. If we have a colour <code>Red</code>
-and also a variant alternative <code>Red</code> with no payload, use <code>Red</code> for
-the colour and <code>variant { Red }</code> for the alternative.</p>
+value, including inside a pattern. For example, if <code>Red</code> is a colour,
+<code>(Red,x)</code> binds only <code>x</code>. We cannot also declare a variant alternative
+called <code>Red</code> in the same scope.</p>
 <p>A name can occur as a binding only once in a pattern. To test for
 equal values, write <code>(x,y) where x = y</code>.</p>
 <p>We can catch some mistakes just by comparing two patterns. If we put
@@ -1119,11 +1186,8 @@ count the members of a set, <code>{_,_}</code> just tests the cardinality.</p>
 <h2 id="which-values-do-we-quantify-over"><a class="header" href="#which-values-do-we-quantify-over">Which values do we quantify over?</a></h2>
 <p>Suppose we have three tasks. We have assigned two of them and would
 like to know who is doing the work.</p>
-<pre><code class="language-essence">letting tasks be [
-    variant { Assigned = 2 },
-    variant { Unassigned },
-    variant { Assigned = 1 }
-]
+<pre><code class="language-essence">letting Task be domain variant { Assigned : int(1..2), Unassigned }
+letting tasks be [Assigned(2), Unassigned, Assigned(1)]
 letting workers be [w | Assigned(w) &lt;- tasks]
 </code></pre>
 <p>We get <code>[2,1]</code>. We try the pattern against each task in turn.
@@ -1153,15 +1217,16 @@ There would be no assignment to take the minimum or maximum of.</p>
 <p>We can group patterns just as we group names. For example,
 <code>[x+y | Assigned(x), Assigned(y) &lt;- tasks]</code> is short for
 <code>[x+y | Assigned(x) &lt;- tasks, Assigned(y) &lt;- tasks]</code>. This gives us
-<code>[4,3,3,2]</code>. A call to an existing predicate before the comma is a
-guard. If we have a predicate called <code>Assigned</code>, we can write
-<code>variant { Assigned = x }</code> to make the pattern explicit.</p>
+<code>[4,3,3,2]</code>. Each name in the group must be distinct. A later
+qualifier can <a href="#warnings-about-shadowed-names">shadow an earlier name</a>.
+A call to an existing predicate before the comma is a guard.</p>
 <p>As usual <code>t &lt;- tasks</code> binds a name to each whole task. <code>Unassigned</code>
 above is a known alternative with no payload, so it tests for that
-alternative. We can also write <code>variant { Unassigned }</code>. Use this
-spelling when the element type isn’t known yet, e.g. in the body of
-a parameterised letting. <code>Assigned(_)</code> tests for an assignment
-without naming the worker.</p>
+alternative. We can also write <code>variant { Unassigned }</code>. Both work
+in the body of a parameterised letting, e.g.
+<code>letting count(ts) be sum Unassigned in ts . 1</code>. Then <code>count(tasks)</code>
+gives us 1. <code>Assigned(_)</code> tests for an assignment without naming the
+worker.</p>
 <p>A pattern also works with a domain. For instance, these are the
 two-element subsets of <code>int(1..3)</code> written as pairs.</p>
 <pre><code class="language-essence">letting pairs be {(x,y) | {x,y} : set of int(1..3)}
@@ -1364,6 +1429,34 @@ produce a very large amount of output.</li>
 <p>The <strong><code>RUST_LOG</code></strong> environment variable remains available as an advanced override for selecting
 levels or modules when no verbosity flag is supplied. Explicit <code>-v</code>/<code>-vv</code>/<code>-vvv</code> and <code>--quiet</code>
 take precedence over it.</p>
+<h2 id="warnings-about-shadowed-names"><a class="header" href="#warnings-about-shadowed-names">Warnings about shadowed names</a></h2>
+<p>Suppose we have the following model in <code>names.essence</code>.</p>
+<pre><code class="language-essence">letting x be 10
+letting xs be [x + 1 | x : int(1..3)]
+</code></pre>
+<p>Which <code>x</code> did we add 1 to? The generator introduces a new <code>x</code>, so we
+get <code>[2,3,4]</code>. The <code>x</code> on the first line still has the value 10. We say
+that the generator’s <code>x</code> <em>shadows</em> the earlier one.</p>
+<p>This is allowed, but it can be easy to do by accident. We can ask
+Conjure Oxide to point out both declarations.</p>
+<pre><code class="language-sh">conjure-oxide --warn-shadows pretty names.essence
+</code></pre>
+<pre><code class="language-text">names.essence:2:24: 'x' shadows the declaration at names.essence:1:9
+</code></pre>
+<p>The numbers are the line and column of each name. If we reuse a name
+several times, each warning points to the declaration it hides. The
+same check applies to parameters, <a href="#choosing-a-value-with-if-and-match">pattern bindings</a>,
+record fields, variant alternatives and names in modules. If a name
+in a parameter file shadows a constructor declared in the problem,
+the warning gives the location in each file.</p>
+<p>We can see a shadowing declaration in a module even if we never
+call it. For example, a <code>find</code> in the module may hide a parameter.
+Whether a name in a pattern is a binding can depend on the type of
+an argument. We check these patterns when we check the module body
+for that argument type.</p>
+<p>We can use <code>--warn-shadows</code> with <code>solve</code> and <code>test-solve</code> too. The
+warnings go to <code>stderr</code> and any log file we request. They are off by
+default and have no effect on the solutions.</p>
 <h2 id="to-a-file"><a class="header" href="#to-a-file">To a file</a></h2>
 <p><code>--log-file &lt;PATH&gt;</code> creates one general log file. Its format and detail are independent of the
 terminal verbosity:</p>
@@ -6010,18 +6103,30 @@ the part number of <code>1</code>. For a decision set, they check whether one pa
 with every selected participant. Neither check needs to construct <code>parts(P)</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="variants"><a class="header" href="#variants">Variants</a></h1>
-<h2 id="what-are-variants"><a class="header" href="#what-are-variants">What Are Variants</a></h2>
-<p>A variant domain stores key value domain pair fields. However, unlike a record, a variant literal can only use one of these fields at once. This field is referred to as active.</p>
-<p>Variants contain a list of fields, with domains, which they can take. They are defined for both <code>GroundDomain</code> and <code>UnresolvedDomain</code>, and stored as <code>Variant(Vec&lt;FieldEntry&gt;)</code>.</p>
-<p>The result of a variant is a single field value. As such the <code>AbstractLiteral</code> for variants is defined as <code>Variant(Moo&lt;FieldValue&lt;T&gt;&gt;)</code>. This AbstractLiteral type means variants can be represented explicitly.</p>
+<p>A variant has one active alternative. For example, the following domain
+has two alternatives, one of which carries an integer.</p>
+<pre><code class="language-essence">letting Maybe be domain variant { Some : int(1..42), None }
+letting answer be Some(42)
+letting missing be None
+</code></pre>
+<h2 id="parsing-values-and-patterns"><a class="header" href="#parsing-values-and-patterns">Parsing values and patterns</a></h2>
+<p><code>Some(42)</code> and <code>variant { Some = 42 }</code> construct the same value. Likewise
+<code>None</code> and <code>variant { None }</code> both carry the empty tuple. In a pattern
+<code>Some(n)</code> and <code>variant { Some = n }</code> both bind <code>n</code> to the payload.
+See <a href="#two-ways-to-write-a-variant">the matching guide</a>
+for examples in generators and quantified expressions.</p>
+<p>The parser resolves each name against the declarations in scope.
+Both spellings of a value produce <code>AbstractLiteral::Variant(Moo&lt;Field&lt;T&gt;&gt;)</code>.
+The active field alone does not tell us the full type. In particular,
+<code>missing.Some</code> is a well-typed integer expression, but its value is
+undefined. We keep the declared type in <code>Metadata::etype</code> through
+constant folding so we can still type this projection. The pretty
+printer uses <code>Metadata::variant_shorthand</code> to preserve the spelling.</p>
 <h2 id="operators-3"><a class="header" href="#operators-3">Operators</a></h2>
-<p>There is one special operator which is defined on only variants.</p>
-<ul>
-<li><code>Active(v, f)</code> - Returns whether field f is currently the field active in variant v.</li>
-</ul>
-<p>Selecting an alternative uses <code>RecordField</code>. The selection is defined when
-the alternative is active.</p>
-<h2 id="note-on-implementation-2"><a class="header" href="#note-on-implementation-2">Note on Implementation</a></h2>
+<p><code>active(answer, Some)</code> tests the tag and gives <code>true</code>. Both <code>answer.Some</code>
+and <code>answer[Some]</code> use <code>RecordField</code> and give 42. A projection is defined
+only when that alternative is active.</p>
+<h2 id="representations"><a class="header" href="#representations">Representations</a></h2>
 <p>The components representation uses a tag and one field per possible
 alternative. Inactive fields take a canonical value. The packed representation
 numbers the values of the alternatives consecutively. Both keep declaration
