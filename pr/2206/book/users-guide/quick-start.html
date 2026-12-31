@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-6f5c788d.js";
+            window.path_to_searchindex_js = "../searchindex-4fd27e1c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-3c42167d.js"></script>
@@ -464,11 +464,19 @@ declarations. For example, we cannot also declare a variable called
 <code>answer</code> here. A name in an inner scope can shadow an outer name.
 Use <a href="command-line-guide/logging.html#warnings-about-shadowed-names"><code>--warn-shadows</code></a>
 to see where this happens.</p>
-<p>We can repeat a record or variant declaration if the whole type
-agrees. For example, we can also declare
-<code>find result : variant { Some : int(1..10), None }</code>. Both occurrences
-of <code>Some</code> carry an integer. Changing the bounds is fine. Changing
-<code>int</code> to <code>bool</code> or replacing <code>None</code> with <code>Missing</code> would be an error.</p>
+<p>Two records can have a field in common. Two variants can have an
+alternative in common. Each occurrence of the name must have the same
+type. For example, we can add a third possibility to our answers.</p>
+<pre><code class="language-essence">letting Result be domain variant { Some : int(1..10), None, Failed }
+letting Reply be domain variant { Yes, No }
+letting answers be [Some(1), Yes]
+</code></pre>
+<p>Both occurrences of <code>Some</code> carry an integer. The bounds can differ.
+Changing <code>int</code> to <code>bool</code> would be an error.</p>
+<p>What is the type of <code>answers</code>? We only use two alternatives, so the
+elements have type <code>variant { Some : int, Yes }</code>. We do not have to
+declare a domain with that particular combination of alternatives.
+The same rule applies to the results of <code>if</code> and <code>match</code>.</p>
 <h2 id="omitting-the-domain-of-a-variant-alternative"><a class="header" href="#omitting-the-domain-of-a-variant-alternative">Omitting the domain of a variant alternative</a></h2>
 <p>Suppose we can assign a task to one of two workers or leave it unassigned.
 Only the first alternative needs a worker number.</p>

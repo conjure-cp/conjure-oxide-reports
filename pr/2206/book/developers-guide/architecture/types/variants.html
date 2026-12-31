@@ -37,7 +37,7 @@
             const path_to_root = "../../../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../../../searchindex-6f5c788d.js";
+            window.path_to_searchindex_js = "../../../searchindex-4fd27e1c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../../../toc-3c42167d.js"></script>
@@ -191,10 +191,13 @@ See <a href="../../../users-guide/matching.html#two-ways-to-write-a-variant">the
 for examples in generators and quantified expressions.</p>
 <p>The parser resolves each name against the declarations in scope.
 Both spellings of a value produce <code>AbstractLiteral::Variant(Moo&lt;Field&lt;T&gt;&gt;)</code>.
-The active field alone does not tell us the full type. In particular,
-<code>missing.Some</code> is a well-typed integer expression, but its value is
-undefined. We keep the declared type in <code>Metadata::etype</code> through
-constant folding so we can still type this projection. The pretty
+A constructor has a singleton variant type. <code>ReturnType::merge_literal_type</code>
+combines the alternatives by name in collections and branches. Shared
+alternatives must agree on the type of their payload.</p>
+<p><code>missing.Some</code> is a well-typed integer expression, but its value is
+undefined. The parser resolves <code>Some</code> in the enclosing scope and stores
+the payload type in <code>Metadata::etype</code> on the projection. This keeps
+the projection typed even after folding the subject to <code>None</code>. The pretty
 printer uses <code>Metadata::variant_shorthand</code> to preserve the spelling.</p>
 <h2 id="operators"><a class="header" href="#operators">Operators</a></h2>
 <p><code>active(answer, Some)</code> tests the tag and gives <code>true</code>. Both <code>answer.Some</code>

@@ -37,7 +37,7 @@
             const path_to_root = "../";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "../searchindex-6f5c788d.js";
+            window.path_to_searchindex_js = "../searchindex-4fd27e1c.js";
         </script>
         <!-- Start loading toc.js asap -->
         <script src="../toc-3c42167d.js"></script>
@@ -225,7 +225,7 @@ letting isOne(x) be same(x,1)
 
 such that isOne(1), same(true,true)
 </code></pre>
-<p>The two arguments of <code>same</code> have to have the same type. We check this
+<p>The two arguments of <code>same</code> need a common type. We check this
 independently at each application. We can compare two Booleans even
 though the definition of <code>isOne</code> compares integers. We cannot compare
 an integer with a Boolean using <code>same(1,true)</code>.</p>
@@ -236,6 +236,31 @@ letting x be catchUndefined(double(6), 0)
 </code></pre>
 <p>Here <code>x</code> is 0 because 12 is outside <code>int(1..10)</code>. The domain annotation
 applies to the whole result. A parameter can only have a type annotation.</p>
+<h2 id="which-fields-do-we-need"><a class="header" href="#which-fields-do-we-need">Which fields do we need?</a></h2>
+<p>Suppose we write a letting for the cost of a solution. We might want
+to use it for several models which have little else in common.</p>
+<pre><code class="language-essence">letting getCost(s :: record { cost : int }) be s.cost
+letting Plan be domain record { cost : int, duration : int }
+letting plan be record { duration = 3, cost = 7 }
+letting total be getCost(plan)
+</code></pre>
+<p>We get 7. The argument has to supply at least the fields we ask for.
+It keeps the other fields too. For example, if we return <code>s</code> we can
+still read <code>duration</code> on the result.</p>
+<p>For variants the rule goes the other way. Every possible alternative
+of the argument has to be one the parameter accepts.</p>
+<pre><code class="language-essence">letting Maybe be domain variant { Some : int, None }
+letting Result be domain variant { Some : int, None, Failed }
+letting value(v :: Result) be match v {
+    Some(n) --&gt; n, None --&gt; 0, Failed --&gt; -1
+}
+find answer : variant { Some : int(1..3), None }
+letting n be value(answer)
+</code></pre>
+<p>We can pass <code>answer</code> to <code>value</code> because it can only be <code>Some</code> or
+<code>None</code>. If we change the parameter to <code>v :: Maybe</code>, we cannot pass
+a value that might be <code>Failed</code>. The same rules apply to module
+parameters.</p>
 <h2 id="what-if-we-dont-use-an-argument"><a class="header" href="#what-if-we-dont-use-an-argument">What if we don’t use an argument?</a></h2>
 <pre><code class="language-essence">letting first(x, y :: int) be x
 letting xs be [10,20]
