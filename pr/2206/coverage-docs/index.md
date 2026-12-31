@@ -1,11 +1,11 @@
 # RustDoc Coverage Report
 
 PR: [#2206](https://github.com/conjure-cp/conjure-oxide/pull/2206)
-Commit: [81f76d819b5a20ba673ab0c1cebee421310ecefd](https://github.com/conjure-cp/conjure-oxide/commit/81f76d819b5a20ba673ab0c1cebee421310ecefd)
+Commit: [8b9417b19078a5f3709a2891638f1854b44f91d4](https://github.com/conjure-cp/conjure-oxide/commit/8b9417b19078a5f3709a2891638f1854b44f91d4)
 
 **conjure-cp:** 94% documented -- 63/67
 **conjure-cp-cli:** 51% documented -- 136/266
-**conjure-cp-core:** 56% documented -- 822/1461
+**conjure-cp-core:** 56% documented -- 826/1466
 **conjure-cp-enum-compatibility-macro:** 100% documented -- 3/3
 **conjure-cp-essence-macros:** 67% documented -- 2/3
 **conjure-cp-essence-parser:** 21% documented -- 40/191
@@ -78,8 +78,8 @@ Commit: [81f76d819b5a20ba673ab0c1cebee421310ecefd](https://github.com/conjure-cp
 | crates/conjure-cp-core/src/representation/util.rs | ❌ 33% *(1/3)* |
 | crates/conjure-cp-core/src/solver/adaptors/rustsat/backend.rs | ❌ 33% *(2/6)* |
 | crates/conjure-cp-core/src/representation/types.rs | ❌ 34% *(14/41)* |
-| crates/conjure-cp-core/src/ast/letting/types.rs | ❌ 40% *(36/90)* |
 | crates/conjure-cp-core/src/solver/mod.rs | ❌ 40% *(18/45)* |
+| crates/conjure-cp-core/src/ast/letting/types.rs | ❌ 42% *(40/95)* |
 | crates/conjure-cp-core/src/ast/sat_encoding.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/ast/symbol_table.rs | ❌ 43% *(3/7)* |
 | crates/conjure-cp-core/src/bug.rs | ❌ 43% *(3/7)* |
