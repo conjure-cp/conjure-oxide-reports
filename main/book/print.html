@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "light";
             const default_dark_theme = "coal";
-            window.path_to_searchindex_js = "searchindex-2d1eeaa7.js";
+            window.path_to_searchindex_js = "searchindex-4fd27e1c.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-7e5ffb68.js"></script>
+        <script src="toc-3c42167d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -582,6 +582,51 @@ stopped at 3 we would have got the wrong answer.</p>
 </code></pre>
 <p>Just one, with <code>r</code> equal to <code>record {}</code>. There is one way of choosing
 values for no fields. So <code>{record {}}</code> is a singleton set.</p>
+<h2 id="constructing-records-and-variants"><a class="header" href="#constructing-records-and-variants">Constructing records and variants</a></h2>
+<p>Suppose we want to record an answer when we have one. We can use a
+variant with two alternatives. One carries an integer and the other
+has no value to supply.</p>
+<pre><code class="language-essence">letting Maybe be domain variant { Some : int(1..42), None }
+letting first be Some(42)
+letting second be None
+</code></pre>
+<p>We can also write <code>variant { Some = 42 }</code> and <code>variant { None }</code>.
+Both spellings work in <a href="#two-ways-to-write-a-variant">patterns</a> too.</p>
+<pre><code class="language-essence">letting asInt(v) be match v {
+    Some(n) --&gt; n,
+    None    --&gt; 0
+}
+letting a be asInt(variant { Some = 42 })
+letting b be asInt(None)
+</code></pre>
+<p>We get <code>a = 42</code> and <code>b = 0</code>. We could equally have written the two
+patterns as <code>variant { Some = n }</code> and <code>variant { None }</code>.</p>
+<p>We declare the names before using either spelling. The choice of
+capital letters is up to us. If we had declared <code>some</code> and <code>none</code>,
+we would write <code>some(42)</code> and <code>none</code>.</p>
+<p>We can put the answer in a record.</p>
+<pre><code class="language-essence">letting Entry be domain record { question : int, answer : Maybe }
+letting entry be record { question = 1, answer = Some(42) }
+</code></pre>
+<p>We give a value of the right type for each field, in any order.
+The names of fields and alternatives share a scope with all our other
+declarations. For example, we cannot also declare a variable called
+<code>answer</code> here. A name in an inner scope can shadow an outer name.
+Use <a href="#warnings-about-shadowed-names"><code>--warn-shadows</code></a>
+to see where this happens.</p>
+<p>Two records can have a field in common. Two variants can have an
+alternative in common. Each occurrence of the name must have the same
+type. For example, we can add a third possibility to our answers.</p>
+<pre><code class="language-essence">letting Result be domain variant { Some : int(1..10), None, Failed }
+letting Reply be domain variant { Yes, No }
+letting answers be [Some(1), Yes]
+</code></pre>
+<p>Both occurrences of <code>Some</code> carry an integer. The bounds can differ.
+Changing <code>int</code> to <code>bool</code> would be an error.</p>
+<p>What is the type of <code>answers</code>? We only use two alternatives, so the
+elements have type <code>variant { Some : int, Yes }</code>. We do not have to
+declare a domain with that particular combination of alternatives.
+The same rule applies to the results of <code>if</code> and <code>match</code>.</p>
 <h2 id="omitting-the-domain-of-a-variant-alternative"><a class="header" href="#omitting-the-domain-of-a-variant-alternative">Omitting the domain of a variant alternative</a></h2>
 <p>Suppose we can assign a task to one of two workers or leave it unassigned.
 Only the first alternative needs a worker number.</p>
@@ -590,8 +635,9 @@ Only the first alternative needs a worker number.</p>
 <p><code>Unassigned</code> is shorthand for <code>Unassigned : tuple()</code>. The empty tuple
 has exactly one value, so there are three possible values for <code>task</code>.
 We can test whether the task is unassigned with <code>active(task,Unassigned)</code>.
-In a solution we write <code>variant { Unassigned }</code>, which is shorthand for
-<code>variant { Unassigned = tuple() }</code>.</p>
+We can write the three values as <code>Assigned(1)</code>, <code>Assigned(2)</code> and
+<code>Unassigned</code>. In the longer spelling, <code>variant { Unassigned }</code> is
+shorthand for <code>variant { Unassigned = tuple() }</code>.</p>
 <p>What if an alternative has no values?</p>
 <pre><code class="language-essence">find r : variant { None, Some : int(1..0) }
 </code></pre>
@@ -804,7 +850,7 @@ letting isOne(x) be same(x,1)
 
 such that isOne(1), same(true,true)
 </code></pre>
-<p>The two arguments of <code>same</code> have to have the same type. We check this
+<p>The two arguments of <code>same</code> need a common type. We check this
 independently at each application. We can compare two Booleans even
 though the definition of <code>isOne</code> compares integers. We cannot compare
 an integer with a Boolean using <code>same(1,true)</code>.</p>
@@ -815,6 +861,31 @@ letting x be catchUndefined(double(6), 0)
 </code></pre>
 <p>Here <code>x</code> is 0 because 12 is outside <code>int(1..10)</code>. The domain annotation
 applies to the whole result. A parameter can only have a type annotation.</p>
+<h2 id="which-fields-do-we-need"><a class="header" href="#which-fields-do-we-need">Which fields do we need?</a></h2>
+<p>Suppose we write a letting for the cost of a solution. We might want
+to use it for several models which have little else in common.</p>
+<pre><code class="language-essence">letting getCost(s :: record { cost : int }) be s.cost
+letting Plan be domain record { cost : int, duration : int }
+letting plan be record { duration = 3, cost = 7 }
+letting total be getCost(plan)
+</code></pre>
+<p>We get 7. The argument has to supply at least the fields we ask for.
+It keeps the other fields too. For example, if we return <code>s</code> we can
+still read <code>duration</code> on the result.</p>
+<p>For variants the rule goes the other way. Every possible alternative
+of the argument has to be one the parameter accepts.</p>
+<pre><code class="language-essence">letting Maybe be domain variant { Some : int, None }
+letting Result be domain variant { Some : int, None, Failed }
+letting value(v :: Result) be match v {
+    Some(n) --&gt; n, None --&gt; 0, Failed --&gt; -1
+}
+find answer : variant { Some : int(1..3), None }
+letting n be value(answer)
+</code></pre>
+<p>We can pass <code>answer</code> to <code>value</code> because it can only be <code>Some</code> or
+<code>None</code>. If we change the parameter to <code>v :: Maybe</code>, we cannot pass
+a value that might be <code>Failed</code>. The same rules apply to module
+parameters.</p>
 <h2 id="what-if-we-dont-use-an-argument"><a class="header" href="#what-if-we-dont-use-an-argument">What if we don’t use an argument?</a></h2>
 <pre><code class="language-essence">letting first(x, y :: int) be x
 letting xs be [10,20]
@@ -928,6 +999,14 @@ whether there is one. If there is, <code>r.SAT</code> is its record. Otherwise
 <code>r</code> is <code>variant { UNSAT }</code> and accessing <code>r.SAT</code> is undefined.
 For example, <code>catchUndefined(r.SAT.total, 0)</code> returns 0 when there
 is no pair. Two separate choices can pick different pairs.</p>
+<p>We can also <a href="#two-ways-to-write-a-variant">match on the two alternatives</a>.</p>
+<pre><code class="language-essence">letting chosenTotal be match r {
+    SAT(s) --&gt; s.total,
+    UNSAT  --&gt; 0
+}
+</code></pre>
+<p>The patterns <code>variant { SAT = s }</code> and <code>variant { UNSAT }</code> mean the
+same thing. Here the type of <code>r</code> supplies the two alternative names.</p>
 <p>Use <code>findAux r be M</code> if the choice itself should be hidden. We count
 two assignments as one solution if they differ only in auxiliaries.
 The solution record also omits lettings that depend on those
@@ -975,6 +1054,261 @@ Choosing <code>separate</code> explicitly allows larger tables and requires
 enumerable input domains.</p>
 <p>Recursive applications, circular imports and dominance relations
 inside modules are unsupported.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="choosing-a-value-with-if-and-match"><a class="header" href="#choosing-a-value-with-if-and-match">Choosing a value with <code>if</code> and <code>match</code></a></h1>
+<p>Suppose we pay a fee to the worker assigned to a task. If the task is
+unassigned we pay a penalty, which is higher for urgent tasks.
+We can use a <code>match</code> expression to distinguish the two cases and
+give a name to the assigned worker. In the second case we can use
+an <code>if</code> expression to choose the penalty.</p>
+<pre><code class="language-essence">letting Task be domain variant { Assigned : int(1..2), Unassigned }
+letting fee be function(1 --&gt; 4, 2 --&gt; 7)
+
+letting cost(t, urgent) be match t {
+    Assigned(w) --&gt; fee(w),
+    Unassigned  --&gt; if urgent then 20 else 10
+}
+
+find task : Task
+find urgent : bool
+letting amount be cost(task, urgent)
+</code></pre>
+<p>Each arm has a pattern on the left of <code>--&gt;</code> and an expression on
+the right. We use the same arrow as in the definition of <code>fee</code>.
+When <code>task</code> is <code>Assigned(2)</code>, <code>w</code> stands for 2 and the amount is 7.
+When it is <code>Unassigned</code>, the amount is 20 for an urgent task and 10
+otherwise. We get six solutions, one for each combination of <code>task</code> and
+<code>urgent</code>. Each includes <code>amount</code>.</p>
+<h2 id="two-ways-to-write-a-variant"><a class="header" href="#two-ways-to-write-a-variant">Two ways to write a variant</a></h2>
+<p>We can use the same syntax to construct a value and to take it apart.
+For example, <code>cost(Assigned(2), true)</code> and
+<code>cost(variant { Assigned = 2 }, true)</code> both give us 7.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>What we want to do</th><th>Short form</th><th>Explicit form</th></tr>
+</thead>
+<tbody>
+<tr><td>Assign the task to worker 2</td><td><code>Assigned(2)</code></td><td><code>variant { Assigned = 2 }</code></td></tr>
+<tr><td>Bind the worker in a pattern</td><td><code>Assigned(w)</code></td><td><code>variant { Assigned = w }</code></td></tr>
+<tr><td>Match any assigned task</td><td><code>Assigned(_)</code></td><td><code>variant { Assigned = _ }</code></td></tr>
+<tr><td>Construct or match an unassigned task</td><td><code>Unassigned</code></td><td><code>variant { Unassigned }</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>The <a href="#constructing-records-and-variants">domain declaration</a>
+tells us that <code>Assigned</code> takes an integer and <code>Unassigned</code> takes no
+argument. We can use either form in a <code>match</code> arm, a comprehension
+generator or a quantified expression.</p>
+<p>We can also match on the result of <a href="#modules-and-imports">solving a module</a>.
+Suppose we call the result <code>r</code> and the solution includes a value
+called <code>cost</code>. In <code>match r { SAT(s) --&gt; s.cost, UNSAT --&gt; 0 }</code>, <code>s</code> is the
+solution record.</p>
+<h2 id="which-arm-do-we-take"><a class="header" href="#which-arm-do-we-take">Which arm do we take?</a></h2>
+<p>Suppose the first worker charges double for urgent tasks.</p>
+<pre><code class="language-essence">letting revisedCost(t, urgent) be match t {
+    Assigned(w) where urgent /\ w = 1 --&gt; 2 * fee(w),
+    Assigned(w)                       --&gt; fee(w),
+    _                                 --&gt; if urgent then 20 else 10
+}
+</code></pre>
+<p>We try the arms in order. The first one whose pattern matches and
+whose <code>where</code> condition holds gives the result. A name bound by a
+pattern is local to the condition and the expression after <code>--&gt;</code>.
+The condition can depend on decisions.</p>
+<p><code>_</code> matches any value and binds nothing. <code>Assigned(_)</code> matches any
+assigned task. We can also take a value apart more than once, as in
+<code>Some(Assigned(w))</code>. A bare alternative such as <code>Unassigned</code> at the
+start of an arm has the empty tuple as its payload. Inside <code>Some(x)</code>,
+<code>x</code> binds the payload. Write <code>Some(Unassigned(_))</code> to test for the
+inner alternative.</p>
+<p>A name declared as a member of an enumerated type tests for that
+value, including inside a pattern. For example, if <code>Red</code> is a colour,
+<code>(Red,x)</code> binds only <code>x</code>. We cannot also declare a variant alternative
+called <code>Red</code> in the same scope.</p>
+<p>A name can occur as a binding only once in a pattern. To test for
+equal values, write <code>(x,y) where x = y</code>.</p>
+<p>We can catch some mistakes just by comparing two patterns. If we put
+<code>Assigned(w)</code> before <code>Assigned(1)</code>, we report an error. Every task
+assigned to worker 1 would already have matched the first arm. This
+also catches duplicate patterns. In <code>revisedCost</code> the first arm has
+a guard, so we can still reach the second one.</p>
+<p>We only check for a single earlier arm without a guard that covers
+the later pattern. We do not try to prove that several arms between
+them cover it, or that a guard always holds.</p>
+<p>We can use implication (<code>-&gt;</code>) in the guard, in the result, or in
+both. For example,</p>
+<pre><code class="language-essence">Assigned(w) where urgent -&gt; w = 1 --&gt; fee(w) &lt;= 7
+</code></pre>
+<p>checks the fee if the task is assigned and either it isn’t urgent or
+we have assigned it to worker 1.</p>
+<h2 id="matching-other-values"><a class="header" href="#matching-other-values">Matching other values</a></h2>
+<p>A record pattern only tests the fields we mention. Suppose we have
+a solution with fields <code>cost</code> and <code>duration</code>. To collect the costs we
+can write <code>[c | record { cost = c } &lt;- solutions]</code>. To count the
+solutions of cost 1 we can write <code>sum record { cost = 1 } in solutions . 1</code>.
+Both patterns ignore <code>duration</code>. This also works inside a larger
+pattern, for example <code>SAT(record { cost = 1 })</code>.</p>
+<p>When we construct a record we still supply every field of a declared
+record type. Comparing two records with <code>=</code> compares all the fields.</p>
+<p>For other values a literal with no bindings or wildcards tests equality. For example,
+<code>{2,1}</code> matches <code>{1,2}</code>. A pattern containing bindings or wildcards
+also says which positions to inspect.</p>
+<pre><code class="language-essence">find s : set (size 2) of int(1..3)
+letting code be match s {
+    {2,x} --&gt; x,
+    {2,1} --&gt; 0,
+    {x,y} --&gt; 10*x + y
+}
+</code></pre>
+<p>Suppose <code>s</code> is <code>{1,2}</code>. The first arm asks for the <em>smaller</em> member
+to be 2, so we skip it. The second arm tests equality with <code>{2,1}</code>
+and gives us 0. For <code>{2,3}</code> we get 3 from the first arm and for
+<code>{1,3}</code> we get 13 from the last. To test for 2 in either position
+use <code>2 in s</code>.</p>
+<p>The same rule applies inside a larger pattern. For example,
+<code>({2,1},x)</code> matches <code>({1,2},7)</code> and binds <code>x</code> to 7. In
+<code>({2,y},x)</code> we would be asking for 2 to be the smaller member, so
+this pattern fails on the same pair.</p>
+<p>The value we match can itself be a literal containing decisions. Suppose
+<code>a</code> and <code>b</code> are integers. If they are equal, <code>{a,b}</code> has just one member
+and matches <code>{x}</code>. The multiset <code>mset(a,b)</code> still matches <code>mset(x,y)</code>,
+with both names bound to the same integer.</p>
+<p>Now consider <code>function(a --&gt; 1, b --&gt; 2)</code>. If <code>a = 3</code> and <code>b = 1</code>,
+the pattern <code>function(k --&gt; x, l --&gt; y)</code> gives us <code>k = 1</code>, <code>x = 2</code>,
+<code>l = 3</code> and <code>y = 1</code>. The keys determine the order. If <code>a = b</code>, the
+two mappings disagree and the function is undefined. Even a final
+<code>_</code> cannot match it.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Pattern</th><th>What it matches</th></tr>
+</thead>
+<tbody>
+<tr><td><code>-2</code>, <code>true</code>, <code>Red</code></td><td>An integer, Boolean or member of an enumerated type</td></tr>
+<tr><td><code>(x,_)</code></td><td>A pair, binding its first component</td></tr>
+<tr><td><code>record { b = x, a = y }</code></td><td>A record with at least the fields <code>a</code> and <code>b</code>, in either order</td></tr>
+<tr><td><code>[x,y]</code></td><td>A two-entry matrix in index order. Write <code>[x,y; int(0..1)]</code> to require specific indices</td></tr>
+<tr><td><code>sequence(x,y)</code></td><td>A sequence of length two, in sequence order</td></tr>
+<tr><td><code>{x,y}</code></td><td>A two-element set in increasing order</td></tr>
+<tr><td><code>mset(x,y)</code></td><td>Two occurrences in non-decreasing order, so <code>x</code> and <code>y</code> can be equal</td></tr>
+<tr><td><code>function(k --&gt; x, l --&gt; y)</code></td><td>Two mappings in key order</td></tr>
+<tr><td><code>relation((a,b),(c,d))</code></td><td>Two rows in tuple order</td></tr>
+<tr><td><code>partition({x},{y,z})</code></td><td>Two parts in Essence set order, with the elements of each part in increasing order</td></tr>
+<tr><td><code>permutation((x,y,z))</code></td><td>One non-trivial cycle, starting at its least member and following its images</td></tr>
+</tbody>
+</table>
+</div>
+<p>A collection pattern with bindings or discards gives the exact
+number of entries. In a matrix, <code>[x,y]</code> binds the two entries in
+index order, even if the indices are 3 and 4. The closed pattern
+<code>[1,2]</code> includes the usual indices 1 and 2 in the equality test.
+Write <code>[1,2; int(3..4)]</code> to test for those entries at 3 and 4.
+We can also leave the upper bound open, as in <code>[x,y; int(3..)]</code>.</p>
+<p>In a permutation we omit fixed points and order the cycles by their
+least members. For example, <code>permutation((2,3,1))</code> and
+<code>permutation((1,2,3))</code> are equal. Matching either of them against
+<code>permutation((x,y,z))</code> gives <code>x = 1</code>, <code>y = 2</code> and <code>z = 3</code>.
+Reversing the direction of the cycle would swap <code>y</code> and <code>z</code>.</p>
+<p>In a partition we compare parts by their occurrence vectors, with <code>false</code>
+before <code>true</code>. For instance, <code>partition({1,3},{2})</code> matches the pattern
+above with <code>x = 2</code>, <code>y = 1</code> and <code>z = 3</code>.</p>
+<p>For an unnamed type we can test equality but cannot write <code>x &lt; y</code>.
+When taking a set of unnamed values apart, we bind them in the order
+in which the members are numbered in a solution, e.g. <code>Person_1</code> before
+<code>Person_2</code>. These names are for solution output. In the model we can
+bind the members to names of our own. Use a sequence or a tuple if the
+positions have a meaning in the model.</p>
+<p>For a pair of integers in a set or multiset, the two bindings are
+the minimum and maximum. In general, finding the members in order
+may mean considering every possible member of the collection. This
+can be expensive, e.g. for a set of functions. If we only want to
+count the members of a set, <code>{_,_}</code> just tests the cardinality.</p>
+<h2 id="which-values-do-we-quantify-over"><a class="header" href="#which-values-do-we-quantify-over">Which values do we quantify over?</a></h2>
+<p>Suppose we have three tasks. We have assigned two of them and would
+like to know who is doing the work.</p>
+<pre><code class="language-essence">letting Task be domain variant { Assigned : int(1..2), Unassigned }
+letting tasks be [Assigned(2), Unassigned, Assigned(1)]
+letting workers be [w | Assigned(w) &lt;- tasks]
+</code></pre>
+<p>We get <code>[2,1]</code>. We try the pattern against each task in turn.
+The second one doesn’t match, so we leave it out. We can use <code>w</code> in
+the rest of the comprehension, e.g. <code>[w | Assigned(w) &lt;- tasks, w &gt; 1]</code>
+gives us <code>[2]</code>.</p>
+<p>Suppose row <code>w</code> of a matrix <code>jobs</code> lists the jobs worker <code>w</code> can do.
+We can use <code>w</code> in a later generator.</p>
+<pre><code class="language-essence">letting jobs be [[10,20],[30,40]]
+letting allJobs be [j | Assigned(w) &lt;- tasks, j &lt;- jobs[w,..]]
+</code></pre>
+<p>We get <code>[30,40,10,20]</code>. We take worker 2’s row first, skip the
+unassigned task, then take worker 1’s row.</p>
+<p>We can use the same patterns in quantified expressions. Suppose we
+pay the two workers 4 and 7 respectively.</p>
+<pre><code class="language-essence">letting fee be function(1 --&gt; 4, 2 --&gt; 7)
+letting wages be sum Assigned(w) in tasks . fee(w)
+letting cheapest be min Assigned(w) in tasks . fee(w)
+letting mostExpensive be max Assigned(w) in tasks . fee(w)
+letting withinBudget be forAll Assigned(w) in tasks . fee(w) &lt;= 7
+letting stillToDo be exists Unassigned in tasks . true
+</code></pre>
+<p>The wages come to 11, the cheapest assignment costs 4 and the most
+expensive costs 7. Both Booleans are true. If all three tasks were
+unassigned, the sum would be 0 and <code>withinBudget</code> would still be true.
+There would be no assignment to take the minimum or maximum of.</p>
+<p>We can group patterns just as we group names. For example,
+<code>[x+y | Assigned(x), Assigned(y) &lt;- tasks]</code> is short for
+<code>[x+y | Assigned(x) &lt;- tasks, Assigned(y) &lt;- tasks]</code>. This gives us
+<code>[4,3,3,2]</code>. Each name in the group must be distinct. A later
+qualifier can <a href="#warnings-about-shadowed-names">shadow an earlier name</a>.
+A call to an existing predicate before the comma is a guard.</p>
+<p>As usual <code>t &lt;- tasks</code> binds a name to each whole task. <code>Unassigned</code>
+above is a known alternative with no payload, so it tests for that
+alternative. We can also write <code>variant { Unassigned }</code>. Both work
+in the body of a parameterised letting, e.g.
+<code>letting count(ts) be sum Unassigned in ts . 1</code>. Then <code>count(tasks)</code>
+gives us 1. <code>Assigned(_)</code> tests for an assignment without naming the
+worker.</p>
+<p>A pattern also works with a domain. For instance, these are the
+two-element subsets of <code>int(1..3)</code> written as pairs.</p>
+<pre><code class="language-essence">letting pairs be {(x,y) | {x,y} : set of int(1..3)}
+</code></pre>
+<p>We get <code>{(1,2),(1,3),(2,3)}</code>. The empty set, the singletons and
+the set of all three integers don’t match. There is only one way to
+take each remaining set apart.</p>
+<p>When we ask Conjure Oxide to print a model, a generator pattern may
+appear as a fresh name and a filter. For instance, it can print
+<code>[w | Assigned(w) &lt;- tasks]</code> as
+<code>[t.Assigned | t &lt;- tasks, active(t,Assigned)]</code>. The two expressions
+give the same list.</p>
+<h2 id="what-if-the-value-is-undefined"><a class="header" href="#what-if-the-value-is-undefined">What if the value is undefined?</a></h2>
+<p>Suppose we change the second line of the first model to
+<code>letting fee be function(1 --&gt; 4)</code>. We can still tell when the task is
+assigned to worker 2. We have chosen the first arm, and it is <code>fee(2)</code>
+that is undefined. We do not try the next arm.</p>
+<p>We now get four solutions. The <a href="#value-lettings">value letting</a>
+for <code>amount</code> has to have a value in each solution. If we want to budget
+30 for worker 2 regardless of urgency, we can change the last line of
+the model.</p>
+<pre><code class="language-essence">letting amount be catchUndefined(cost(task,urgent), 30)
+</code></pre>
+<p>This gives us all six solutions again. Applying <code>catchUndefined</code>
+to <code>amount</code> in a constraint would be too late.</p>
+<p>A match is also undefined if no arm applies, or if the value we are
+matching is undefined. In the latter case even a final <code>_</code> cannot
+give us a result.</p>
+<p>The usual rules for undefinedness apply. If <code>task</code> is unassigned,
+<code>match task { Assigned(w) --&gt; w } = 1</code> is false and its negation is
+true. A Boolean match such as <code>match task { Assigned(w) --&gt; w = 1 }</code>
+is itself false in that case.</p>
+<p>An <code>if</code> expression always has an <code>else</code>. We check the types of both
+branches, just as we check all the arms of a match. Only the selected
+expression needs to be defined. For example, <code>if x = 0 then 0 else 10/x</code>
+gives 0 at <code>x = 0</code>.</p>
+<p>The <code>else</code> branch extends as far as it can. Compare</p>
+<pre><code class="language-essence">if urgent then 20 else 10 + 2
+(if urgent then 20 else 10) + 2
+</code></pre>
+<p>The first gives 20 or 12. The second gives 22 or 12.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="collection-comprehensions"><a class="header" href="#collection-comprehensions">Collection comprehensions</a></h1>
 <p>Suppose we have <code>letting xs be [2,1,2]</code>. We can use the same generator to
@@ -1025,6 +1359,11 @@ only the entries we kept.</p>
 letting indexed be [(j,v) | (j,v) &lt;- odds]
 </code></pre>
 <p>Here <code>indexed</code> is <code>[(1,1),(2,3),(3,5)]</code>.</p>
+<p>A <a href="#which-values-do-we-quantify-over">pattern in a generator</a>
+selects the elements that match it. For example, if <code>sets</code> is a
+collection of sets of integers, <code>[y-x | {x,y} &lt;- sets]</code> gives the
+difference between the larger and smaller members of each two-element
+set. We skip all the other sets.</p>
 <h2 id="a-decision-in-a-generator-domain"><a class="header" href="#a-decision-in-a-generator-domain">A decision in a generator domain</a></h2>
 <p>Suppose we want the first <code>k</code> squares and we are choosing <code>k</code> ourselves.</p>
 <pre><code class="language-essence">find k : int(0..4)
@@ -1131,6 +1470,34 @@ produce a very large amount of output.</li>
 <p>The <strong><code>RUST_LOG</code></strong> environment variable remains available as an advanced override for selecting
 levels or modules when no verbosity flag is supplied. Explicit <code>-v</code>/<code>-vv</code>/<code>-vvv</code> and <code>--quiet</code>
 take precedence over it.</p>
+<h2 id="warnings-about-shadowed-names"><a class="header" href="#warnings-about-shadowed-names">Warnings about shadowed names</a></h2>
+<p>Suppose we have the following model in <code>names.essence</code>.</p>
+<pre><code class="language-essence">letting x be 10
+letting xs be [x + 1 | x : int(1..3)]
+</code></pre>
+<p>Which <code>x</code> did we add 1 to? The generator introduces a new <code>x</code>, so we
+get <code>[2,3,4]</code>. The <code>x</code> on the first line still has the value 10. We say
+that the generator’s <code>x</code> <em>shadows</em> the earlier one.</p>
+<p>This is allowed, but it can be easy to do by accident. We can ask
+Conjure Oxide to point out both declarations.</p>
+<pre><code class="language-sh">conjure-oxide --warn-shadows pretty names.essence
+</code></pre>
+<pre><code class="language-text">names.essence:2:24: 'x' shadows the declaration at names.essence:1:9
+</code></pre>
+<p>The numbers are the line and column of each name. If we reuse a name
+several times, each warning points to the declaration it hides. The
+same check applies to parameters, <a href="#choosing-a-value-with-if-and-match">pattern bindings</a>,
+record fields, variant alternatives and names in modules. If a name
+in a parameter file shadows a constructor declared in the problem,
+the warning gives the location in each file.</p>
+<p>We can see a shadowing declaration in a module even if we never
+call it. For example, a <code>find</code> in the module may hide a parameter.
+Whether a name in a pattern is a binding can depend on the type of
+an argument. We check these patterns when we check the module body
+for that argument type.</p>
+<p>We can use <code>--warn-shadows</code> with <code>solve</code> and <code>test-solve</code> too. The
+warnings go to <code>stderr</code> and any log file we request. They are off by
+default and have no effect on the solutions.</p>
 <h2 id="to-a-file"><a class="header" href="#to-a-file">To a file</a></h2>
 <p><code>--log-file &lt;PATH&gt;</code> creates one general log file. Its format and detail are independent of the
 terminal verbosity:</p>
@@ -5777,18 +6144,33 @@ the part number of <code>1</code>. For a decision set, they check whether one pa
 with every selected participant. Neither check needs to construct <code>parts(P)</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
 <h1 id="variants"><a class="header" href="#variants">Variants</a></h1>
-<h2 id="what-are-variants"><a class="header" href="#what-are-variants">What Are Variants</a></h2>
-<p>A variant domain stores key value domain pair fields. However, unlike a record, a variant literal can only use one of these fields at once. This field is referred to as active.</p>
-<p>Variants contain a list of fields, with domains, which they can take. They are defined for both <code>GroundDomain</code> and <code>UnresolvedDomain</code>, and stored as <code>Variant(Vec&lt;FieldEntry&gt;)</code>.</p>
-<p>The result of a variant is a single field value. As such the <code>AbstractLiteral</code> for variants is defined as <code>Variant(Moo&lt;FieldValue&lt;T&gt;&gt;)</code>. This AbstractLiteral type means variants can be represented explicitly.</p>
+<p>A variant has one active alternative. For example, the following domain
+has two alternatives, one of which carries an integer.</p>
+<pre><code class="language-essence">letting Maybe be domain variant { Some : int(1..42), None }
+letting answer be Some(42)
+letting missing be None
+</code></pre>
+<h2 id="parsing-values-and-patterns"><a class="header" href="#parsing-values-and-patterns">Parsing values and patterns</a></h2>
+<p><code>Some(42)</code> and <code>variant { Some = 42 }</code> construct the same value. Likewise
+<code>None</code> and <code>variant { None }</code> both carry the empty tuple. In a pattern
+<code>Some(n)</code> and <code>variant { Some = n }</code> both bind <code>n</code> to the payload.
+See <a href="#two-ways-to-write-a-variant">the matching guide</a>
+for examples in generators and quantified expressions.</p>
+<p>The parser resolves each name against the declarations in scope.
+Both spellings of a value produce <code>AbstractLiteral::Variant(Moo&lt;Field&lt;T&gt;&gt;)</code>.
+A constructor has a singleton variant type. <code>ReturnType::merge_literal_type</code>
+combines the alternatives by name in collections and branches. Shared
+alternatives must agree on the type of their payload.</p>
+<p><code>missing.Some</code> is a well-typed integer expression, but its value is
+undefined. The parser resolves <code>Some</code> in the enclosing scope and stores
+the payload type in <code>Metadata::etype</code> on the projection. This keeps
+the projection typed even after folding the subject to <code>None</code>. The pretty
+printer uses <code>Metadata::variant_shorthand</code> to preserve the spelling.</p>
 <h2 id="operators-3"><a class="header" href="#operators-3">Operators</a></h2>
-<p>There is one special operator which is defined on only variants.</p>
-<ul>
-<li><code>Active(v, f)</code> - Returns whether field f is currently the field active in variant v.</li>
-</ul>
-<p>Selecting an alternative uses <code>RecordField</code>. The selection is defined when
-the alternative is active.</p>
-<h2 id="note-on-implementation-2"><a class="header" href="#note-on-implementation-2">Note on Implementation</a></h2>
+<p><code>active(answer, Some)</code> tests the tag and gives <code>true</code>. Both <code>answer.Some</code>
+and <code>answer[Some]</code> use <code>RecordField</code> and give 42. A projection is defined
+only when that alternative is active.</p>
+<h2 id="representations"><a class="header" href="#representations">Representations</a></h2>
 <p>The components representation uses a tag and one field per possible
 alternative. Inactive fields take a canonical value. The packed representation
 numbers the values of the alternatives consecutively. Both keep declaration
@@ -6555,7 +6937,7 @@ and should not affect how the solver crates are written. See <a href="#solver-ad
         <script src="searcher-09f2665d.js"></script>
 
         <script src="clipboard-1626706a.min.js"></script>
-        <script src="highlight-b5cb1ad1.js"></script>
+        <script src="highlight-c40a3787.js"></script>
         <script src="book-609e4cb8.js"></script>
 
         <!-- Custom JS scripts -->
