@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Pattern"],"fn":["lower"],"struct":["Arm"]};

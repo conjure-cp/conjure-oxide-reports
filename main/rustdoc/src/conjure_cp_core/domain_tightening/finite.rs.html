@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/conjure-cp-core/src/domain_tightening/finite.rs`."><title>finite.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="conjure_cp_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (86e1353db 2026-12-29)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">conjure_cp_core/domain_tightening/</div>finite.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Check the domains we need to search or enumerate after tightening.
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Source of the Rust file `crates/conjure-cp-core/src/domain_tightening/finite.rs`."><title>finite.rs - source</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../../../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../../../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../../../static.files/rustdoc-84fdf7ee.css"><meta name="rustdoc-vars" data-root-path="../../../" data-static-root-path="../../../static.files/" data-current-crate="conjure_cp_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.103.0-nightly (6537fe452 2026-12-31)" data-channel="nightly" data-search-js="search-cb405593.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-b6a7e907.js" ><script src="../../../static.files/storage-41dd4d93.js"></script><script defer src="../../../static.files/src-script-813739b1.js"></script><script defer src="../../../src-files.js"></script><script defer src="../../../static.files/main-78d45f05.js"></script><noscript><link rel="stylesheet" href="../../../static.files/noscript-101b5a15.css"></noscript><link rel="alternate icon" type="image/png" href="../../../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../../../static.files/favicon-044be391.svg"></head><body class="rustdoc src"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><nav class="sidebar"><div class="src-sidebar-title"><h2>Files</h2></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1><div class="sub-heading">conjure_cp_core/domain_tightening/</div>finite.rs</h1><rustdoc-toolbar></rustdoc-toolbar></div><div class="example-wrap digits-3"><pre class="rust"><code><a href=#1 id=1 data-nosnippet>1</a><span class="doccomment">//! Check the domains we need to search or enumerate after tightening.
 <a href=#2 id=2 data-nosnippet>2</a>//! Membership tests and annotations can use an open range as a predicate.
 <a href=#3 id=3 data-nosnippet>3</a>
 <a href=#4 id=4 data-nosnippet>4</a></span><span class="kw">use </span><span class="kw">super</span>::generators;
@@ -176,40 +176,42 @@
 <a href=#176 id=176 data-nosnippet>176</a>    <span class="kw">let </span><span class="kw-2">mut </span>visit = |e: <span class="kw-2">&amp;</span>Expression| {
 <a href=#177 id=177 data-nosnippet>177</a>        <span class="kw">if let </span>Expression::Comprehension(<span class="kw">_</span>, c) = e {
 <a href=#178 id=178 data-nosnippet>178</a>            result = check(c, expand).map(|needs_filter| symbolic |= needs_filter);
-<a href=#179 id=179 data-nosnippet>179</a>        }
-<a href=#180 id=180 data-nosnippet>180</a>        result.is_err()
-<a href=#181 id=181 data-nosnippet>181</a>    };
-<a href=#182 id=182 data-nosnippet>182</a>    <span class="kw">if </span>expand {
-<a href=#183 id=183 data-nosnippet>183</a>        expr.any_instantiated_expression(<span class="kw-2">&amp;mut </span>visit);
-<a href=#184 id=184 data-nosnippet>184</a>    } <span class="kw">else </span>{
-<a href=#185 id=185 data-nosnippet>185</a>        expr.any_expression(<span class="kw-2">&amp;mut </span>visit);
-<a href=#186 id=186 data-nosnippet>186</a>    }
-<a href=#187 id=187 data-nosnippet>187</a>    result.map(|()| symbolic)
-<a href=#188 id=188 data-nosnippet>188</a>}
-<a href=#189 id=189 data-nosnippet>189</a>
-<a href=#190 id=190 data-nosnippet>190</a><span class="attr">#[cfg(test)]
-<a href=#191 id=191 data-nosnippet>191</a></span><span class="kw">mod </span>tests {
-<a href=#192 id=192 data-nosnippet>192</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
-<a href=#193 id=193 data-nosnippet>193</a>    <span class="kw">use </span><span class="kw">crate</span>::ast::{
-<a href=#194 id=194 data-nosnippet>194</a>        DeclarationPtr, Metadata, Moo, Range, SymbolTablePtr, comprehension::ComprehensionBuilder,
-<a href=#195 id=195 data-nosnippet>195</a>    };
-<a href=#196 id=196 data-nosnippet>196</a>
-<a href=#197 id=197 data-nosnippet>197</a>    <span class="attr">#[test]
-<a href=#198 id=198 data-nosnippet>198</a>    </span><span class="kw">fn </span>an_unused_generator_in_a_constructed_model_also_needs_bounds() {
-<a href=#199 id=199 data-nosnippet>199</a>        <span class="kw">let </span><span class="kw-2">mut </span>model = Model::default();
-<a href=#200 id=200 data-nosnippet>200</a>        <span class="kw">let </span>domain = Domain::int_ground(<span class="macro">vec!</span>[Range::UnboundedR(<span class="number">1</span>)]);
-<a href=#201 id=201 data-nosnippet>201</a>        <span class="kw">let </span>c = ComprehensionBuilder::new(SymbolTablePtr::new())
-<a href=#202 id=202 data-nosnippet>202</a>            .generator(DeclarationPtr::new_find(Name::user(<span class="string">"i"</span>), domain))
-<a href=#203 id=203 data-nosnippet>203</a>            .with_return_value(<span class="number">1</span>.into());
-<a href=#204 id=204 data-nosnippet>204</a>        model
-<a href=#205 id=205 data-nosnippet>205</a>            .add_symbol(DeclarationPtr::new_value_letting(
-<a href=#206 id=206 data-nosnippet>206</a>                Name::user(<span class="string">"xs"</span>),
-<a href=#207 id=207 data-nosnippet>207</a>                Expression::Comprehension(Metadata::new(), Moo::new(c)),
-<a href=#208 id=208 data-nosnippet>208</a>            ))
-<a href=#209 id=209 data-nosnippet>209</a>            .unwrap();
-<a href=#210 id=210 data-nosnippet>210</a>        <span class="kw">let </span>error = prepare_domains(<span class="kw-2">&amp;mut </span>model).unwrap_err().to_string();
-<a href=#211 id=211 data-nosnippet>211</a>        <span class="macro">assert!</span>(error.contains(<span class="string">"generator i"</span>));
-<a href=#212 id=212 data-nosnippet>212</a>        <span class="macro">assert!</span>(error.contains(<span class="string">"upper bound"</span>));
-<a href=#213 id=213 data-nosnippet>213</a>    }
-<a href=#214 id=214 data-nosnippet>214</a>}
+<a href=#179 id=179 data-nosnippet>179</a>        } <span class="kw">else if </span>expand &amp;&amp; <span class="kw">let </span>Expression::Match(<span class="kw">_</span>, <span class="kw">_</span>, arms) = e {
+<a href=#180 id=180 data-nosnippet>180</a>            symbolic |= generators::has_arm_generators(arms);
+<a href=#181 id=181 data-nosnippet>181</a>        }
+<a href=#182 id=182 data-nosnippet>182</a>        result.is_err()
+<a href=#183 id=183 data-nosnippet>183</a>    };
+<a href=#184 id=184 data-nosnippet>184</a>    <span class="kw">if </span>expand {
+<a href=#185 id=185 data-nosnippet>185</a>        expr.any_instantiated_expression(<span class="kw-2">&amp;mut </span>visit);
+<a href=#186 id=186 data-nosnippet>186</a>    } <span class="kw">else </span>{
+<a href=#187 id=187 data-nosnippet>187</a>        expr.any_expression(<span class="kw-2">&amp;mut </span>visit);
+<a href=#188 id=188 data-nosnippet>188</a>    }
+<a href=#189 id=189 data-nosnippet>189</a>    result.map(|()| symbolic)
+<a href=#190 id=190 data-nosnippet>190</a>}
+<a href=#191 id=191 data-nosnippet>191</a>
+<a href=#192 id=192 data-nosnippet>192</a><span class="attr">#[cfg(test)]
+<a href=#193 id=193 data-nosnippet>193</a></span><span class="kw">mod </span>tests {
+<a href=#194 id=194 data-nosnippet>194</a>    <span class="kw">use super</span>::<span class="kw-2">*</span>;
+<a href=#195 id=195 data-nosnippet>195</a>    <span class="kw">use </span><span class="kw">crate</span>::ast::{
+<a href=#196 id=196 data-nosnippet>196</a>        DeclarationPtr, Metadata, Moo, Range, SymbolTablePtr, comprehension::ComprehensionBuilder,
+<a href=#197 id=197 data-nosnippet>197</a>    };
+<a href=#198 id=198 data-nosnippet>198</a>
+<a href=#199 id=199 data-nosnippet>199</a>    <span class="attr">#[test]
+<a href=#200 id=200 data-nosnippet>200</a>    </span><span class="kw">fn </span>an_unused_generator_in_a_constructed_model_also_needs_bounds() {
+<a href=#201 id=201 data-nosnippet>201</a>        <span class="kw">let </span><span class="kw-2">mut </span>model = Model::default();
+<a href=#202 id=202 data-nosnippet>202</a>        <span class="kw">let </span>domain = Domain::int_ground(<span class="macro">vec!</span>[Range::UnboundedR(<span class="number">1</span>)]);
+<a href=#203 id=203 data-nosnippet>203</a>        <span class="kw">let </span>c = ComprehensionBuilder::new(SymbolTablePtr::new())
+<a href=#204 id=204 data-nosnippet>204</a>            .generator(DeclarationPtr::new_find(Name::user(<span class="string">"i"</span>), domain))
+<a href=#205 id=205 data-nosnippet>205</a>            .with_return_value(<span class="number">1</span>.into());
+<a href=#206 id=206 data-nosnippet>206</a>        model
+<a href=#207 id=207 data-nosnippet>207</a>            .add_symbol(DeclarationPtr::new_value_letting(
+<a href=#208 id=208 data-nosnippet>208</a>                Name::user(<span class="string">"xs"</span>),
+<a href=#209 id=209 data-nosnippet>209</a>                Expression::Comprehension(Metadata::new(), Moo::new(c)),
+<a href=#210 id=210 data-nosnippet>210</a>            ))
+<a href=#211 id=211 data-nosnippet>211</a>            .unwrap();
+<a href=#212 id=212 data-nosnippet>212</a>        <span class="kw">let </span>error = prepare_domains(<span class="kw-2">&amp;mut </span>model).unwrap_err().to_string();
+<a href=#213 id=213 data-nosnippet>213</a>        <span class="macro">assert!</span>(error.contains(<span class="string">"generator i"</span>));
+<a href=#214 id=214 data-nosnippet>214</a>        <span class="macro">assert!</span>(error.contains(<span class="string">"upper bound"</span>));
+<a href=#215 id=215 data-nosnippet>215</a>    }
+<a href=#216 id=216 data-nosnippet>216</a>}
 </code></pre></div></section></main></body></html>
